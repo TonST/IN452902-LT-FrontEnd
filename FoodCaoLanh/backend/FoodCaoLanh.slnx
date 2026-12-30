@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="FoodCaoLanh.Domain/FoodCaoLanh.Domain.csproj" />
+  <Project Path="FoodCaoLanh.Application/FoodCaoLanh.Application.csproj" />
+  <Project Path="FoodCaoLanh.Infrastructure/FoodCaoLanh.Infrastructure.csproj" />
+  <Project Path="FoodCaoLanh.Api/FoodCaoLanh.Api.csproj" />
+  <Project Path="FoodCaoLanh.Tests/FoodCaoLanh.Tests.csproj" />
+</Solution>

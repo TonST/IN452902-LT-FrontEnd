@@ -1,0 +1,2106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoodCaoLanh — Xem Toàn Bộ Giao Diện (HTML Standalone)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef2f0;
+      --surface: #ffffff;
+      --surface-soft: #f4f7f5;
+      --ink: #17231e;
+      --muted: #64746e;
+      --border: #e3eae6;
+      --brand: #0f7a4d;
+      --brand-mid: #179b64;
+      --brand-hover: #0b613d;
+      --brand-soft: #e6f6ee;
+      --accent: #f06529;
+      --accent-hover: #d85119;
+      --accent-soft: #fff0e8;
+      --blue: #2563eb;
+      --blue-soft: #eaf1ff;
+      --purple: #7c3aed;
+      --purple-soft: #f2ebff;
+      --warn: #b4690e;
+      --warn-soft: #fef5e7;
+      --danger: #d93025;
+      --danger-soft: #fdecec;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow-card: 0 6px 24px rgba(15, 42, 30, 0.06);
+      --sans: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+      --mono: "JetBrains Mono", Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12.5px; }
+
+    /* Global Top Bar */
+    .global-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
+    .global-bar-inner {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .demo-strip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 999px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.14s, color 0.14s;
+    }
+    .pill:hover { background: #fff; }
+    .pill.active { background: var(--brand); color: #fff; }
+
+    /* App Shell */
+    .shell-outer {
+      max-width: 1340px;
+      margin: 18px auto 40px;
+      padding: 0 18px;
+    }
+    .app-window {
+      background: var(--surface);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      min-height: calc(100vh - 110px);
+      display: flex;
+      flex-direction: column;
+    }
+    .window-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .role-header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--brand);
+      color: #fff;
+      padding: 8px 18px 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 4px 12px rgba(15, 122, 77, 0.22);
+    }
+    .avatar-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #23302b;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--brand-soft);
+    }
+    .window-body {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      flex: 1;
+    }
+    .sidebar {
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #fbfdfc;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: #465750;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+    .nav-item:hover { background: var(--surface-soft); color: var(--ink); }
+    .nav-item.active { background: var(--brand-soft); color: var(--brand); }
+    .nav-badge {
+      margin-left: auto;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .workspace {
+      padding: 20px 24px 36px;
+      background: #f9fbfa;
+      min-width: 0;
+    }
+
+    /* Layout Helpers */
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .two-col { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.95fr); gap: 18px; align-items: start; }
+
+    /* Panels & Cards */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .panel-head h2, .panel-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
+
+    /* Hero Banner */
+    .hero-banner {
+      background: linear-gradient(115deg, #0d7a4e 0%, #169862 58%, #34b87d 100%);
+      border-radius: 18px;
+      padding: 24px 28px;
+      color: #fff;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      align-items: center;
+      gap: 16px;
+      overflow: hidden;
+    }
+    .hero-banner h1 { margin: 0; font-size: 27px; line-height: 1.2; font-weight: 800; }
+    .hero-banner p { margin: 8px 0 16px; color: rgba(255,255,255,0.92); font-size: 14px; }
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      color: var(--brand);
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Buttons & Badges */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--brand-hover); }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger-soft); border-color: #f3c1c1; color: var(--danger); }
+    .btn-sm { padding: 5px 11px; font-size: 12px; }
+    .btn-pill { border-radius: 999px; }
+    .btn-block { width: 100%; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .badge-brand { background: var(--brand-soft); color: var(--brand); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-neutral { background: var(--surface-soft); color: var(--muted); }
+
+    /* Cards & Grids */
+    .promo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .promo-card {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+    }
+    .promo-thumb {
+      height: 98px;
+      display: grid;
+      place-items: center;
+      font-size: 38px;
+      background: linear-gradient(135deg, #e7f6ee, #d6f0e2);
+    }
+    .promo-tag {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .promo-meta { padding: 8px 10px; }
+
+    .rest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 14px; }
+    .rest-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+    .rest-card:hover { border-color: var(--brand); }
+    .rest-cover {
+      height: 112px;
+      display: grid;
+      place-items: center;
+      font-size: 44px;
+      background: linear-gradient(135deg, #eaf7f0, #d4eee0);
+    }
+    .rest-body { padding: 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    .rest-name { font-weight: 700; font-size: 14.5px; }
+
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; }
+    .menu-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+    }
+    .menu-card.off { opacity: 0.55; }
+    .price { font-family: var(--mono); font-weight: 700; color: var(--accent); font-size: 14px; }
+
+    .order-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #fff;
+    }
+    .stat { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 20px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .note-bar { background: var(--brand-soft); border-left: 3px solid var(--brand); padding: 9px 12px; border-radius: 0 8px 8px 0; font-size: 12.5px; }
+    .empty { padding: 24px; text-align: center; color: var(--muted); border: 1px dashed var(--border); border-radius: 12px; background: #fff; }
+
+    .timeline { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+    .t-step { font-size: 10.5px; text-align: center; padding: 6px 2px; border-radius: 6px; background: var(--surface-soft); color: var(--muted); }
+    .t-step.done { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+    .t-step.now { background: var(--brand); color: #fff; font-weight: 700; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-soft); color: var(--muted); font-size: 12px; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 600; }
+    .field input, .field select {
+      font: inherit;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      width: 100%;
+    }
+
+    /* 2x2 Overview */
+    .overview-2x2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .mini-window {
+      background: #fff;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.16s, border-color 0.16s;
+    }
+    .mini-window:hover { transform: translateY(-2px); border-color: var(--brand-mid); }
+    .mini-body { display: grid; grid-template-columns: 140px minmax(0, 1fr); flex: 1; }
+    .mini-side { border-right: 1px solid var(--border); padding: 10px 8px; display: flex; flex-direction: column; gap: 4px; background: #fbfdfc; }
+    .mini-nav { padding: 6px 9px; border-radius: 8px; font-size: 12px; font-weight: 600; color: #51625b; }
+    .mini-nav.active { background: var(--brand-soft); color: var(--brand); }
+    .mini-content { padding: 14px; background: #f9fbfa; }
+
+    /* =========================================================
+       DRIVER APP SHELL — "Tài xế Cao Lãnh" (iPhone 14 Pro Frame)
+       ========================================================= */
+    .drv-stage {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 8px 0 24px;
+    }
+    /* iPhone 14 Pro Outer Chassis (Space Black Stainless Steel) */
+    .drv-phone-shell {
+      position: relative;
+      width: 398px;
+      max-width: 100%;
+      height: min(836px, calc(100vh - 96px));
+      min-height: 680px;
+      padding: 11px;
+      border-radius: 54px;
+      background: linear-gradient(145deg, #3a3d42 0%, #191a1d 22%, #111214 55%, #2b2d31 85%, #16171a 100%);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.16) inset,
+        0 0 0 2.5px #121316,
+        0 0 0 3.5px #45484f,
+        0 28px 65px rgba(10, 22, 17, 0.34),
+        0 10px 24px rgba(10, 22, 17, 0.18);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    /* Antenna bands on metallic frame */
+    .drv-phone-shell::before,
+    .drv-phone-shell::after {
+      content: "";
+      position: absolute;
+      left: -3px;
+      right: -3px;
+      height: 4px;
+      pointer-events: none;
+      background: linear-gradient(90deg,
+        rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.22) 3px,
+        transparent 3px, transparent calc(100% - 3px),
+        rgba(255,255,255,0.22) calc(100% - 3px), rgba(255,255,255,0.22) 100%);
+    }
+    .drv-phone-shell::before { top: 76px; }
+    .drv-phone-shell::after { bottom: 76px; }
+
+    /* Physical Side Buttons — iPhone 14 Pro */
+    .iphone-btn {
+      position: absolute;
+      pointer-events: none;
+      background: linear-gradient(180deg, #4b4e55 0%, #24262a 45%, #3b3e44 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .iphone-btn-mute {
+      left: -6px;
+      top: 108px;
+      width: 3.5px;
+      height: 26px;
+      border-radius: 3px 0 0 3px;
+    }
+    .iphone-btn-vol-up {
+      left: -6px;
+      top: 156px;
+      width: 3.5px;
+      height: 52px;
+      border-radius: 3px 0 0 3px;
+    }
+    .iphone-btn-vol-down {
+      left: -6px;
+      top: 222px;
+      width: 3.5px;
+      height: 52px;
+      border-radius: 3px 0 0 3px;
+    }
+    .iphone-btn-power {
+      right: -6px;
+      top: 186px;
+      width: 3.5px;
+      height: 82px;
+      border-radius: 0 3px 3px 0;
+    }
+
+    /* Inner OLED Display (376x814 ~ 1:2.165 iPhone 14 Pro ratio) */
+    .drv-phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 43px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 0 1.5px #000000;
+    }
+    .drv-phone-screen * {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .drv-phone-screen *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    /* iOS Status Bar + Dynamic Island */
+    .iphone-statusbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      padding: 0 24px 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 50;
+      pointer-events: none;
+      color: #111827;
+      transition: color 0.18s ease;
+    }
+    .iphone-statusbar.on-dark {
+      color: #ffffff;
+    }
+    .iphone-time {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .iphone-dynamic-island {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 112px;
+      height: 30px;
+      background: #000000;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+    .iphone-camera-lens {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2d4c7c 0%, #111b2e 45%, #05070c 75%, #1d2638 100%);
+      box-shadow: inset 0 0 2px rgba(125, 180, 255, 0.45);
+    }
+    .iphone-status-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .iphone-home-indicator {
+      position: absolute;
+      left: 50%;
+      bottom: 7px;
+      transform: translateX(-50%);
+      width: 132px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.85);
+      z-index: 50;
+      pointer-events: none;
+    }
+    .drv-splash {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .drv-splash-center { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .drv-splash-title {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.18;
+      font-size: 27px;
+      font-weight: 800;
+      color: #1aa065;
+    }
+    .drv-splash-pill {
+      position: absolute;
+      bottom: 34px;
+      background: #f4f7f5;
+      color: #465750;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(15, 42, 30, 0.08);
+    }
+    .drv-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 52px 12px 10px;
+      background: #fff;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .drv-header-profile {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      font: inherit;
+      color: inherit;
+      min-width: 0;
+      flex: 1;
+    }
+    .drv-header-profile > div:last-child {
+      min-width: 0;
+      flex: 1;
+    }
+    .drv-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+    .drv-avatar-sm {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0f7a4d, #22b573);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .drv-avatar-lg {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0f7a4d, #22b573);
+      color: #fff;
+      font-weight: 800;
+      font-size: 24px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+    }
+    .drv-status-dot {
+      position: absolute;
+      right: 1px;
+      bottom: 1px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: #9ca3af;
+    }
+    .drv-status-dot.online { background: #16a34a; }
+    .drv-header-name { font-size: 15px; font-weight: 800; color: #17231e; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .drv-header-status { font-size: 11.5px; color: #94a39c; font-weight: 500; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .drv-header-status.online { color: #12915c; font-weight: 700; }
+    .drv-icon-chip {
+      border: 1px solid #d9ebe2;
+      background: #f2fbf6;
+      color: #0f7a4d;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .drv-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #fff; border-bottom: 1px solid #e6ede9; flex-shrink: 0; }
+    .drv-tab {
+      position: relative;
+      border: none;
+      background: transparent;
+      padding: 12px 8px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: #6b7b74;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .drv-tab.active { color: #12915c; }
+    .drv-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 3px;
+      background: #12915c;
+    }
+    .drv-tab-count { background: #12915c; color: #fff; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 999px; }
+    .drv-map-area { position: relative; flex: 1; min-height: 0; background: #e9f2ee; }
+    .drv-gmap-iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .drv-map-top-banner {
+      position: absolute;
+      top: 10px; left: 10px; right: 10px;
+      background: rgba(15, 122, 77, 0.94);
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .drv-orders-sheet {
+      position: absolute;
+      left: 10px; right: 10px; bottom: 20px;
+      background: rgba(255,255,255,0.97);
+      border: 1px solid #d5e8de;
+      border-radius: 14px;
+      box-shadow: 0 10px 26px rgba(15, 42, 30, 0.16);
+      overflow: hidden;
+      max-height: 55%;
+      display: flex;
+      flex-direction: column;
+    }
+    .drv-sheet-handle {
+      width: 100%; border: none; background: #f4fbf7; padding: 8px 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      cursor: pointer; font: inherit; border-bottom: 1px solid #e3efe8;
+    }
+    .drv-sheet-bar { width: 36px; height: 4px; border-radius: 999px; background: #b8d8c7; }
+    .drv-sheet-list { padding: 8px 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .drv-order-mini {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 10px; border-radius: 10px; border: 1px solid #e3eae6; background: #fff;
+    }
+    .drv-active-tab-body { flex: 1; overflow-y: auto; padding: 12px 12px 28px; background: #f6faf8; }
+    .drv-bill-card {
+      background: #fff;
+      border: 1px solid #dfeae4;
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .drv-bill-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: #0f7a4d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 5px;
+      border-bottom: 1px dashed #e2ece6;
+    }
+    .drv-kv {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .drv-kv-label { color: #64746e; flex-shrink: 0; }
+    .drv-kv-val { text-align: right; font-weight: 600; color: #17231e; }
+    .drv-items-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .drv-items-table th {
+      background: #f4f9f6;
+      color: #55665f;
+      font-weight: 700;
+      padding: 6px 5px;
+      font-size: 11px;
+      border-bottom: 1px solid #e3eae6;
+    }
+    .drv-items-table td {
+      padding: 6px 5px;
+      border-bottom: 1px solid #eef3f0;
+      vertical-align: top;
+    }
+    .drv-items-table tr:last-child td { border-bottom: none; }
+    .drv-bill-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 6px;
+      margin-top: 2px;
+      border-top: 1px solid #e2ece6;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .drv-pay-mode-note {
+      background: #fef7ec;
+      border: 1px solid #f4deb8;
+      color: #8a5109;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+    .drv-pay-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .drv-pay-opt {
+      border: 1px solid #d5e5dc;
+      background: #f7fbf9;
+      color: #42544d;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .drv-pay-opt.active {
+      border-color: #12915c;
+      background: #e6f6ee;
+      color: #0f7a4d;
+    }
+    .drv-earn-box {
+      background: linear-gradient(120deg, #e7f8ef 0%, #f2fbf6 100%);
+      border: 1.5px solid #8bd4b0;
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .drv-bottom-bar { padding: 10px 12px 22px; background: #fff; border-top: 1px solid #e9f0ec; flex-shrink: 0; }
+    .drv-ready-slider {
+      position: relative;
+      height: 52px;
+      border-radius: 6px;
+      background: linear-gradient(95deg, #12915c 0%, #1ba86c 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 4px 14px rgba(18, 145, 92, 0.28);
+    }
+    .drv-ready-slider.online { background: linear-gradient(95deg, #0b613d 0%, #12915c 100%); }
+    .drv-ready-knob {
+      position: absolute;
+      left: 4px; top: 4px; bottom: 4px;
+      width: 44px;
+      border-radius: 4px;
+      background: #fff;
+      color: #12915c;
+      font-size: 24px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .drv-ready-label { color: #fff; font-size: 16px; font-weight: 700; padding-left: 34px; }
+    .drv-drawer-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(15, 25, 21, 0.48);
+      display: flex;
+    }
+    .drv-drawer {
+      width: 78%;
+      max-width: 315px;
+      height: 100%;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      box-shadow: 8px 0 28px rgba(0, 0, 0, 0.22);
+    }
+    .drv-drawer-profile { padding: 62px 18px 18px; text-align: center; border-bottom: 1px solid #eef3f0; }
+    .drv-drawer-name { font-size: 20px; font-weight: 800; color: #17231e; }
+    .drv-drawer-sub { font-size: 12px; color: #12915c; font-weight: 600; margin-top: 3px; }
+    .drv-drawer-menu { padding: 10px 0 20px; display: flex; flex-direction: column; }
+    .drv-drawer-item {
+      width: 100%; border: none; background: transparent; padding: 13px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      font: inherit; font-size: 15.5px; font-weight: 600; color: #1f2b26; cursor: pointer; text-align: left;
+    }
+    .drv-drawer-item:hover { background: #f2fbf6; color: #0f7a4d; }
+    .drv-chevron { font-size: 20px; color: #b7c2bd; line-height: 1; }
+    .drv-ios-switch {
+      width: 46px; height: 26px; border-radius: 999px; border: none;
+      background: #d6ddd9; position: relative; cursor: pointer; transition: background 0.18s;
+    }
+    .drv-ios-switch::after {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+      border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.22); transition: transform 0.18s;
+    }
+    .drv-ios-switch.on { background: #12915c; }
+    .drv-ios-switch.on::after { transform: translateX(20px); }
+    .drv-subpage { display: flex; flex-direction: column; height: 100%; background: #f6faf8; }
+    .drv-subpage-header { display: flex; align-items: center; gap: 10px; padding: 52px 14px 12px; background: #12915c; color: #fff; }
+    .drv-subpage-header h3 { margin: 0; font-size: 16px; font-weight: 700; }
+    .drv-back-btn {
+      border: none; background: rgba(255,255,255,0.2); color: #fff;
+      width: 32px; height: 32px; border-radius: 50%; font-size: 17px; cursor: pointer;
+    }
+    .drv-subpage-body { flex: 1; overflow-y: auto; padding: 14px 14px 28px; }
+    .drv-spot-card {
+      width: 100%; border: 1px solid #d9e7df; background: #fff; border-radius: 12px;
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+      text-align: left; font: inherit; cursor: pointer;
+    }
+    .drv-spot-card.active { border-color: #12915c; background: #eefaf4; }
+    .drv-info-card { background: #fff; border: 1px solid #e2ebe6; border-radius: 12px; padding: 13px 14px; }
+    .drv-wallet-hero { background: linear-gradient(120deg, #0f7a4d, #22b573); color: #fff; border-radius: 14px; padding: 18px; }
+
+    /* Toast */
+    .toast-box { position: fixed; right: 16px; bottom: 16px; z-index: 90; display: flex; flex-direction: column; gap: 8px; max-width: 360px; }
+    .toast {
+      background: var(--ink); color: #fff; padding: 11px 14px; border-radius: 10px;
+      border-left: 4px solid var(--brand-mid); box-shadow: 0 8px 20px rgba(0,0,0,0.2); font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+      .overview-2x2, .window-body, .grid-2, .grid-3, .grid-4, .two-col, .promo-grid, .hero-banner { grid-template-columns: 1fr; }
+      .sidebar { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .nav-item { width: auto; white-space: nowrap; }
+      .mini-body { grid-template-columns: 1fr; }
+      .mini-side { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .timeline { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="global-bar">
+    <div class="global-bar-inner">
+      <div class="row" style="cursor:pointer" onclick="switchRole('overview')">
+        <strong style="font-size:16px;color:var(--brand)">FoodCaoLanh</strong>
+        <span class="badge badge-brand">Bản xem HTML • 4 Phân hệ</span>
+      </div>
+      <div class="demo-strip" id="top-nav"></div>
+      <div class="row">
+        <button class="btn btn-sm" onclick="switchRole('auth')">Đăng nhập / Đăng ký</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell-outer" id="app"></main>
+  <div class="toast-box" id="toast-box"></div>
+
+  <script>
+    // =========================================================
+    // MOCK DATA — TP. CAO LÃNH, ĐỒNG THÁP
+    // =========================================================
+    const CAO_LANH_SPOTS = [
+      { name: 'Quảng trường Văn Miếu (P.1)', lat: 10.4565, lng: 105.6318 },
+      { name: 'Co.opmart Cao Lãnh (P.1)', lat: 10.4539, lng: 105.6365 },
+      { name: 'Chợ Cao Lãnh (P.2)', lat: 10.4570, lng: 105.6350 },
+      { name: 'Khu Di Tích Nguyễn Sinh Sắc (P.4)', lat: 10.4494, lng: 105.6295 },
+      { name: 'Bệnh viện Đa Khoa Cao Lãnh', lat: 10.4601, lng: 105.6242 },
+      { name: 'KDL sinh thái Mỹ Phước Thành', lat: 10.4655, lng: 105.6435 },
+      { name: 'Đại học Đồng Tháp (P.6)', lat: 10.4230, lng: 105.6430 }
+    ];
+
+    const RESTAURANTS = [
+      {
+        id: 'r1', name: 'Phở Bò Gia Truyền Cao Lãnh', category: 'Phở', emoji: '🍜',
+        address: '45 Lý Thường Kiệt, P.1, TP. Cao Lãnh', rating: 4.9, reviews: 128, dist: 1.2, eta: 18,
+        menu: [
+          { id: 'm1', name: 'Phở tái nạm đặc biệt', price: 48000, avail: true },
+          { id: 'm2', name: 'Phở bò viên gân', price: 45000, avail: true },
+          { id: 'm3', name: 'Quẩy nóng + trứng chần', price: 12000, avail: true }
+        ]
+      },
+      {
+        id: 'r2', name: 'Cơm Tấm Sườn Bì Chả 66', category: 'Cơm', emoji: '🍛',
+        address: '120 Nguyễn Huệ, P.2, TP. Cao Lãnh', rating: 4.8, reviews: 96, dist: 1.6, eta: 20,
+        menu: [
+          { id: 'm4', name: 'Cơm tấm sườn bì chả trứng', price: 42000, avail: true },
+          { id: 'm5', name: 'Cơm đùi gà nướng mật ong', price: 45000, avail: true },
+          { id: 'm6', name: 'Canh khổ qua nhồi thịt', price: 15000, avail: false }
+        ]
+      },
+      {
+        id: 'r3', name: 'Bún Cá Lóc Đồng Tháp', category: 'Bún', emoji: '🍲',
+        address: '78 Phạm Hữu Lầu, P.4, TP. Cao Lãnh', rating: 4.9, reviews: 154, dist: 2.1, eta: 22,
+        menu: [
+          { id: 'm7', name: 'Bún cá lóc bông điên điển', price: 40000, avail: true },
+          { id: 'm8', name: 'Đầu cá lóc thêm', price: 25000, avail: true }
+        ]
+      },
+      {
+        id: 'r4', name: 'Trà Sữa Sen Hồng Cao Lãnh', category: 'Trà sữa', emoji: '🧋',
+        address: '210 30 Tháng 4, P.1, TP. Cao Lãnh', rating: 4.7, reviews: 210, dist: 0.9, eta: 14,
+        menu: [
+          { id: 'm9', name: 'Trà sữa hạt sen trân châu trắng', price: 32000, avail: true },
+          { id: 'm10', name: 'Trà đào cam sả size L', price: 29000, avail: true }
+        ]
+      },
+      {
+        id: 'r5', name: 'Hủ Tiếu Sa Đéc — Chi nhánh Cao Lãnh', category: 'Hủ tiếu', emoji: '🥢',
+        address: '16 Hùng Vương, P.2, TP. Cao Lãnh', rating: 4.8, reviews: 88, dist: 1.4, eta: 19,
+        menu: [
+          { id: 'm11', name: 'Hủ tiếu khô đặc biệt', price: 38000, avail: true },
+          { id: 'm12', name: 'Hủ tiếu xương ống', price: 45000, avail: true }
+        ]
+      },
+      {
+        id: 'r6', name: 'Bánh Xèo Miền Tây Cô Ba', category: 'Bánh xèo', emoji: '🥞',
+        address: '88 Thiên Hộ Dương, P.4, TP. Cao Lãnh', rating: 4.9, reviews: 74, dist: 2.4, eta: 25,
+        menu: [
+          { id: 'm13', name: 'Bánh xèo tép đồng bông điên điển', price: 35000, avail: true },
+          { id: 'm14', name: 'Bánh khọt nước cốt dừa (8 cái)', price: 30000, avail: true }
+        ]
+      }
+    ];
+
+    const state = {
+      role: 'overview', // overview | customer | restaurant | driver | admin | auth
+      // Customer
+      custPage: 'home', // home | restaurant | cart | tracking | history | account
+      custCategory: 'Tất cả',
+      custSearch: '',
+      selectedRestId: 'r1',
+      cart: [
+        { restId: 'r1', restName: 'Phở Bò Gia Truyền Cao Lãnh', id: 'm1', name: 'Phở tái nạm đặc biệt', price: 48000, qty: 2 }
+      ],
+      coupon: 'CAOLANH15K',
+      trackingStep: 4, // 0..7
+      // Restaurant
+      restPage: 'dashboard', // dashboard | orders | stats | menu | info
+      restOrders: [
+        { code: 'FCL-2409', customer: 'Nguyễn Minh Khang', items: '2× Phở tái nạm, 1× Quẩy nóng', total: 123000, status: 'Pending' },
+        { code: 'FCL-2408', customer: 'Trần Thị Mai', items: '1× Phở bò viên gân', total: 60000, status: 'Preparing' },
+        { code: 'FCL-2407', customer: 'Lê Văn Hùng', items: '2× Phở tái nạm', total: 111000, status: 'WaitingForDriver' }
+      ],
+      // Driver ("Tài xế Cao Lãnh")
+      drvSplash: false,
+      drvDrawer: false,
+      drvTab: 'freepick', // freepick | active
+      drvSubView: null, // null | destinations | notifications | earnings | wallet | tier | violations | history | help | settings
+      drvOnline: false,
+      drvOrdersSheetOpen: true,
+      drvSpot: CAO_LANH_SPOTS[0],
+      drvName: 'Bùi Trung Tín',
+      drvPlate: '66B1-452.18',
+      drvWalletDeducted: 0,
+      drvPayMerchantMode: 'cash', // 'cash' | 'wallet'
+      drvAvailable: [
+        {
+          id: 'o1', code: 'FCL-2410',
+          restaurantName: 'Phở Bò Gia Truyền Cao Lãnh',
+          restaurantPhone: '0277 3851 234',
+          restaurantAddress: '45 Lý Thường Kiệt, P.1, TP. Cao Lãnh, Đồng Tháp',
+          pickupKm: 0.7,
+          customerName: 'Nguyễn Minh Khang',
+          customerPhone: '0901000001',
+          deliveryAddress: '783 Phạm Hữu Lầu, P.6, TP. Cao Lãnh, Đồng Tháp',
+          customerNote: 'Ít hành, thêm tương đen giúp mình',
+          deliveryKm: 2.3,
+          shippingFee: 18000,
+          driverBonus: 2000,
+          restaurantDiscount: 0,
+          serviceFeeRate: 0.15,
+          customerDiscount: 12000,
+          total: 114000,
+          paymentMethod: 'COD',
+          items: 'Phở tái nạm × 2, Quẩy nóng × 1',
+          itemList: [
+            { name: 'Phở tái nạm đặc biệt', qty: 2, unitPrice: 48000 },
+            { name: 'Quẩy nóng + trứng chần', qty: 1, unitPrice: 12000 }
+          ]
+        },
+        {
+          id: 'o2', code: 'FCL-2411',
+          restaurantName: 'Trà Sữa Sen Hồng Cao Lãnh',
+          restaurantPhone: '0277 3856 789',
+          restaurantAddress: '210 30 Tháng 4, P.1, TP. Cao Lãnh, Đồng Tháp',
+          pickupKm: 0.5,
+          customerName: 'Võ Ngọc Hân',
+          customerPhone: '0901999888',
+          deliveryAddress: 'Cổng chính Co.opmart Cao Lãnh, P.1, TP. Cao Lãnh',
+          customerNote: '70% đường, ít đá, giao gọi trước 3 phút',
+          deliveryKm: 1.1,
+          shippingFee: 15000,
+          driverBonus: 0,
+          restaurantDiscount: 5000,
+          serviceFeeRate: 0.15,
+          customerDiscount: 0,
+          total: 79000,
+          paymentMethod: 'VNPAY',
+          items: 'Trà sữa hạt sen × 2',
+          itemList: [
+            { name: 'Trà sữa hạt sen trân châu trắng', qty: 2, unitPrice: 32000 }
+          ]
+        }
+      ],
+      drvActiveOrder: null,
+      drvActiveStage: 0, // 0: DriverAccepted, 1: ArrivedAtRestaurant, 2: PickedUp, 3: Delivering
+      drvCodChecked: false,
+      drvHistory: [
+        { code: 'FCL-2401', rest: 'Bún Cá Lóc Đồng Tháp', dest: 'Quảng trường Văn Miếu, P.1', fee: 16000, km: 1.8, pay: 'COD', time: 'Hôm nay 11:20' },
+        { code: 'FCL-2398', rest: 'Cơm Tấm Sườn Bì Chả 66', dest: 'Đại học Đồng Tháp, P.6', fee: 22000, km: 3.4, pay: 'VNPAY', time: 'Hôm nay 10:05' }
+      ],
+      // Admin
+      adminPage: 'reports', // reports | users | approvals | coupons | shipping | logs
+      pendingApprovals: [
+        { id: 'ap1', type: 'Quán ăn', name: 'Lẩu Mắm Miền Tây Bảy Núi', info: '99 Điện Biên Phủ, P.Mỹ Phú, TP. Cao Lãnh', approved: false },
+        { id: 'ap2', type: 'Tài xế', name: 'Đặng Hữu Tài', info: 'Xe máy Winner X • 66B1-999.01', approved: false }
+      ],
+      authMode: 'login'
+    };
+
+    const money = n => new Intl.NumberFormat('vi-VN').format(Math.round(n || 0)) + ' đ';
+
+    function toast(msg) {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function switchRole(role) {
+      state.role = role;
+      if (role === 'driver') {
+        state.drvSplash = true;
+        state.drvDrawer = false;
+        state.drvSubView = null;
+        render();
+        setTimeout(() => {
+          if (state.drvSplash) {
+            state.drvSplash = false;
+            render();
+          }
+        }, 1400);
+        return;
+      }
+      render();
+    }
+
+    function renderTopNav() {
+      const items = [
+        ['overview', '⊞ 4 góc nhìn (2×2)'],
+        ['customer', '👤 Khách hàng'],
+        ['restaurant', '🏪 Chủ quán'],
+        ['driver', '🛵 Tài xế Cao Lãnh'],
+        ['admin', '🛡️ Admin']
+      ];
+      document.getElementById('top-nav').innerHTML = items.map(([k, lbl]) => `
+        <button class="pill ${state.role === k ? 'active' : ''}" onclick="switchRole('${k}')">${lbl}</button>
+      `).join('');
+    }
+
+    // =========================================================
+    // 1. OVERVIEW 2x2
+    // =========================================================
+    function renderOverview() {
+      return `
+        <div class="overview-2x2">
+          <article class="mini-window" onclick="switchRole('customer')">
+            <div class="window-header" style="padding:10px 14px">
+              <span class="role-header-pill" style="font-size:13.5px;padding:6px 14px">👤 Khách hàng</span>
+              <span class="avatar-circle" style="width:28px;height:28px;font-size:11px">KH</span>
+            </div>
+            <div class="mini-body">
+              <aside class="mini-side">
+                <div class="mini-nav active">Trang chủ</div>
+                <div class="mini-nav">Giỏ hàng</div>
+                <div class="mini-nav">Đơn hàng</div>
+                <div class="mini-nav">Ví & Cài đặt</div>
+              </aside>
+              <div class="mini-content stack" style="gap:10px">
+                <div class="hero-banner" style="padding:14px 16px;grid-template-columns:1fr">
+                  <div>
+                    <div style="font-size:16px;font-weight:800">Đặt món nhanh • Giao tận nơi</div>
+                    <div style="font-size:11.5px;opacity:0.9;margin:4px 0 8px">6 quán ngon TP. Cao Lãnh — Mã CAOLANH15K</div>
+                    <span class="hero-cta" style="padding:5px 12px;font-size:11.5px">Đặt ngay →</span>
+                  </div>
+                </div>
+                <div class="row-between">
+                  <strong style="font-size:12.5px">Ưu đãi hôm nay</strong>
+                  <span style="font-size:11px;color:var(--brand);font-weight:700">Xem tất cả →</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="mini-window" onclick="switchRole('restaurant')">
+            <div class="window-header" style="padding:10px 14px">
+              <span class="role-header-pill" style="font-size:13.5px;padding:6px 14px">🏪 Chủ quán</span>
+              <span class="avatar-circle" style="width:28px;height:28px;font-size:11px">CQ</span>
+            </div>
+            <div class="mini-body">
+              <aside class="mini-side">
+                <div class="mini-nav active">Tổng quan</div>
+                <div class="mini-nav">Đơn hàng</div>
+                <div class="mini-nav">Doanh thu</div>
+                <div class="mini-nav">Quản lý menu</div>
+              </aside>
+              <div class="mini-content stack" style="gap:10px">
+                <div class="grid-3" style="gap:8px">
+                  <div class="stat" style="padding:8px"><div class="small muted">Doanh thu</div><strong>4,85M đ</strong></div>
+                  <div class="stat" style="padding:8px"><div class="small muted">Đơn mới</div><strong style="color:var(--brand)">3 đơn</strong></div>
+                  <div class="stat" style="padding:8px"><div class="small muted">Đánh giá</div><strong>★ 4.9</strong></div>
+                </div>
+                <div class="note-bar">Phở Bò Gia Truyền Cao Lãnh • Đang mở cửa</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="mini-window" onclick="switchRole('driver')">
+            <div class="window-header" style="padding:10px 14px">
+              <span class="role-header-pill" style="font-size:13.5px;padding:6px 14px">🛵 Tài xế Cao Lãnh</span>
+              <span class="badge badge-brand">Google Maps</span>
+            </div>
+            <div style="display:flex;flex-direction:column;flex:1;background:#fff">
+              <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border);text-align:center;font-size:11.5px;font-weight:700">
+                <div style="padding:7px;color:#12915c;border-bottom:2.5px solid #12915c">FREE-PICK</div>
+                <div style="padding:7px;color:#6b7b74">ĐANG LÀM</div>
+              </div>
+              <div style="flex:1;min-height:115px;background:linear-gradient(135deg,#e7f6ee,#d4eee0);padding:12px;display:flex;flex-direction:column;justify-content:space-between">
+                <div class="row-between">
+                  <span class="badge badge-brand" style="background:#fff">📍 Quảng trường Văn Miếu • Cao Lãnh</span>
+                  <span class="badge badge-neutral" style="background:#fff">QL30</span>
+                </div>
+                <div class="row-between" style="font-size:11px;color:#0f7a4d;font-weight:700">
+                  <span>Co.opmart Cao Lãnh • KDL Mỹ Phước Thành</span>
+                  <span>Google Maps</span>
+                </div>
+              </div>
+              <div style="padding:8px;background:#fff;border-top:1px solid var(--border)">
+                <div style="height:34px;border-radius:6px;background:linear-gradient(95deg,#12915c,#1ba86c);display:flex;align-items:center;justify-content:center;position:relative;color:#fff;font-size:12.5px;font-weight:700">
+                  <span style="position:absolute;left:3px;top:3px;bottom:3px;width:28px;border-radius:4px;background:#fff;color:#12915c;display:grid;place-items:center;font-size:16px">›</span>
+                  Sẵn sàng hoạt động
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="mini-window" onclick="switchRole('admin')">
+            <div class="window-header" style="padding:10px 14px">
+              <span class="role-header-pill" style="font-size:13.5px;padding:6px 14px">🛡️ Admin</span>
+              <span class="avatar-circle" style="width:28px;height:28px;font-size:11px">A</span>
+            </div>
+            <div class="mini-body">
+              <aside class="mini-side">
+                <div class="mini-nav active">Thống kê</div>
+                <div class="mini-nav">Người dùng</div>
+                <div class="mini-nav">Duyệt quán</div>
+                <div class="mini-nav">Phí ship km</div>
+              </aside>
+              <div class="mini-content stack" style="gap:10px">
+                <div class="grid-3" style="gap:8px">
+                  <div class="stat" style="padding:8px"><div class="small muted">Người dùng</div><strong>128 TK</strong></div>
+                  <div class="stat" style="padding:8px"><div class="small muted">Quán ăn</div><strong>6 + 1 chờ</strong></div>
+                  <div class="stat" style="padding:8px"><div class="small muted">Tài xế</div><strong>12 online</strong></div>
+                </div>
+                <div class="note-bar">Giám sát toàn bộ hệ thống FoodCaoLanh</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 2. DRIVER APP — "Tài xế Cao Lãnh" (Green + Google Maps)
+    // =========================================================
+    function renderDriverLogoSVG(size = 86) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 88 88" fill="none">
+          <path d="M22 18C22 14.6863 24.6863 12 28 12H60C63.3137 12 66 14.6863 66 18L72 30V72C72 75.3137 69.3137 78 66 78H22C18.6863 78 16 75.3137 16 72V30L22 18Z" fill="#22b573"/>
+          <rect x="33" y="19" width="22" height="6" rx="3" fill="#ffffff"/>
+          <path d="M32 34V47C32 50.2 34 52.5 36.5 53.3V74H40.5V53.3C43 52.5 45 50.2 45 47V34H42V45H40V34H37V45H35V34H32Z" fill="#ffffff"/>
+          <path d="M55 34C50.6 34 47.5 38.6 47.5 44.5C47.5 49.4 49.9 53.3 53 54.3V74H57V54.3C60.1 53.3 62.5 49.4 62.5 44.5C62.5 38.6 59.4 34 55 34Z" fill="#ffffff"/>
+        </svg>
+      `;
+    }
+
+    function drvToggleOnline() {
+      state.drvOnline = !state.drvOnline;
+      state.drvOrdersSheetOpen = true;
+      toast(state.drvOnline ? 'Đã bật Sẵn sàng hoạt động (Tài xế Cao Lãnh)!' : 'Đã chuyển sang Tạm nghỉ.');
+      render();
+    }
+
+    function calcDriverOrderFinance(o) {
+      const itemList = o.itemList || [{ name: o.items || 'Đơn hàng', qty: 1, unitPrice: Math.max(0, (o.total || 0) - (o.shippingFee || 0)) }];
+      const subtotal = itemList.reduce((s, it) => s + it.qty * it.unitPrice, 0);
+      const restaurantDiscount = o.restaurantDiscount || 0;
+      const serviceFeeRate = o.serviceFeeRate ?? 0.15;
+      const serviceFee = Math.round(Math.max(0, subtotal - restaurantDiscount) * serviceFeeRate);
+      const payToMerchant = Math.max(0, subtotal - restaurantDiscount - serviceFee);
+      const customerDiscount = o.customerDiscount || 0;
+      const customerTotal = Math.max(0, subtotal + (o.shippingFee || 0) - customerDiscount);
+      const collectCashFromCustomer = o.paymentMethod === 'COD' ? customerTotal : 0;
+      const driverBonus = o.driverBonus || 0;
+      const driverReceive = (o.shippingFee || 0) + driverBonus;
+      const payByWallet = o.paymentMethod !== 'COD' || state.drvPayMerchantMode === 'wallet';
+      return {
+        itemList, subtotal, restaurantDiscount, serviceFeeRate, serviceFee,
+        payToMerchant, customerDiscount, customerTotal, collectCashFromCustomer,
+        driverBonus, driverReceive, payByWallet
+      };
+    }
+
+    function drvAcceptOrder(id) {
+      const idx = state.drvAvailable.findIndex(o => o.id === id);
+      if (idx < 0) return;
+      state.drvActiveOrder = state.drvAvailable[idx];
+      state.drvAvailable.splice(idx, 1);
+      state.drvActiveStage = 0;
+      state.drvCodChecked = false;
+      state.drvPayMerchantMode = state.drvActiveOrder.paymentMethod === 'COD' ? 'cash' : 'wallet';
+      state.drvTab = 'active';
+      toast(`Đã nhận đơn ${state.drvActiveOrder.code}! Chuyển sang tab ĐANG LÀM.`);
+      render();
+    }
+
+    function drvAdvanceStage() {
+      const o = state.drvActiveOrder;
+      if (!o) return;
+      const fin = calcDriverOrderFinance(o);
+      if (state.drvActiveStage === 3) {
+        if (o.paymentMethod === 'COD' && !state.drvCodChecked) {
+          toast('Vui lòng tick xác nhận đã thu đủ tiền mặt COD từ khách!');
+          return;
+        }
+        if (fin.payByWallet) {
+          state.drvWalletDeducted += fin.payToMerchant;
+        }
+        state.drvHistory.unshift({
+          code: o.code, rest: o.restaurantName, dest: o.deliveryAddress,
+          fee: fin.driverReceive, km: o.deliveryKm, pay: o.paymentMethod, time: 'Vừa xong'
+        });
+        state.drvActiveOrder = null;
+        state.drvActiveStage = 0;
+        state.drvSubView = 'earnings';
+        toast(fin.payByWallet
+          ? `Hoàn tất đơn ${o.code}! Nhận ${money(fin.driverReceive)} • Đã trừ ${money(fin.payToMerchant)} từ Ví trả quán.`
+          : `Hoàn tất đơn ${o.code}! Tài xế nhận ${money(fin.driverReceive)}.`
+        );
+      } else {
+        state.drvActiveStage++;
+        const labels = ['Đã nhận đơn', 'Đã đến quán', 'Đã lấy hàng', 'Đang giao tới khách'];
+        toast(`Cập nhật chặng: ${labels[state.drvActiveStage]}`);
+      }
+      render();
+    }
+
+    function renderDriverSubView() {
+      const v = state.drvSubView;
+      const titles = {
+        destinations: 'Điểm đến của tôi (Cao Lãnh)',
+        notifications: 'Thông báo',
+        earnings: 'Thu nhập',
+        wallet: 'Ví tài xế',
+        tier: 'Cấp độ',
+        violations: 'Điểm vi phạm',
+        history: 'Lịch sử đơn hàng',
+        help: 'Trung tâm Trợ giúp',
+        settings: 'Cài đặt'
+      };
+      const totalEarn = state.drvHistory.reduce((s, t) => s + t.fee, 0);
+      let body = '';
+
+      if (v === 'destinations') {
+        body = `<div class="stack">
+          <div class="note-bar">Chọn khu vực tại TP. Cao Lãnh để đổi tâm bản đồ Google Maps.</div>
+          ${CAO_LANH_SPOTS.map((s, i) => `
+            <button class="drv-spot-card ${s.name === state.drvSpot.name ? 'active' : ''}" onclick="state.drvSpot=CAO_LANH_SPOTS[${i}];state.drvSubView=null;toast('Đã chuyển Google Maps tới ${s.name}');render()">
+              <div><div style="font-weight:700">${s.name}</div><div class="small muted mono">${s.lat}, ${s.lng}</div></div>
+              <span class="badge badge-brand">${s.name === state.drvSpot.name ? 'Đang chọn' : 'Chọn'}</span>
+            </button>
+          `).join('')}
+        </div>`;
+      } else if (v === 'notifications') {
+        body = `<div class="stack">
+          <div class="drv-info-card" style="background:#eefaf4;border-color:#b7e4cd"><strong>Đơn mới gần Quảng trường Văn Miếu</strong><div class="small">Phở Bò Gia Truyền Cao Lãnh đang chờ tài xế nhận đơn.</div></div>
+          <div class="drv-info-card"><strong>Thưởng giờ cao điểm TP. Cao Lãnh</strong><div class="small muted">Hoàn thành 5 chuyến trưa nay nhận thêm 30.000 đ.</div></div>
+        </div>`;
+      } else if (v === 'earnings') {
+        body = `<div class="stack">
+          <div class="drv-wallet-hero">
+            <div style="font-size:12.5px;opacity:0.9">Tổng thu nhập phí ship</div>
+            <div style="font-size:28px;font-weight:800" class="mono">${money(totalEarn)}</div>
+            <div style="font-size:12px;margin-top:4px">${state.drvHistory.length} chuyến hoàn thành • ★ 5.0</div>
+          </div>
+          ${state.drvHistory.map(t => `
+            <div class="drv-info-card">
+              <div class="row-between"><strong class="mono">${t.code}</strong><strong class="mono" style="color:var(--brand)">+${money(t.fee)}</strong></div>
+              <div class="small">${t.rest} → ${t.dest}</div>
+              <div class="small muted">${t.km} km • ${t.pay} • ${t.time}</div>
+            </div>
+          `).join('')}
+        </div>`;
+      } else if (v === 'wallet') {
+        body = `<div class="stack">
+          <div class="drv-wallet-hero">
+            <div style="font-size:12.5px;opacity:0.9">Số dư ví Tài xế Cao Lãnh</div>
+            <div style="font-size:28px;font-weight:800" class="mono">${money(Math.max(0, totalEarn + 250000 - state.drvWalletDeducted))}</div>
+            ${state.drvWalletDeducted > 0 ? `<div style="font-size:11.5px;opacity:0.9;margin-top:4px">Đã đối soát trừ trả quán: -${money(state.drvWalletDeducted)}</div>` : ''}
+          </div>
+          <button class="btn btn-primary btn-block" onclick="state.drvSubView='earnings';render()">Xem chi tiết thu nhập →</button>
+        </div>`;
+      } else if (v === 'tier') {
+        body = `<div class="drv-wallet-hero"><div style="font-size:12.5px">Hạng hiện tại • Tài xế Cao Lãnh</div><div style="font-size:22px;font-weight:800;margin:4px 0">Tài xế Đối tác Xanh</div><div>Đánh giá ★ 5.0 • Ưu tiên đơn khu vực P.1 - P.6</div></div>`;
+      } else if (v === 'violations') {
+        body = `<div class="drv-info-card" style="text-align:center;padding:24px"><div style="font-size:36px;font-weight:800;color:#12915c">0</div><div style="font-weight:700">Không có điểm vi phạm</div><div class="small muted">Hồ sơ hoạt động của bạn rất tốt!</div></div>`;
+      } else if (v === 'history') {
+        body = `<div class="stack">${state.drvHistory.map(t => `
+          <div class="drv-info-card">
+            <div class="row-between"><strong class="mono">${t.code}</strong><strong class="mono" style="color:var(--brand)">${money(t.fee)}</strong></div>
+            <div class="small">${t.rest} → ${t.dest}</div>
+            <div class="small muted">${t.time}</div>
+          </div>
+        `).join('')}</div>`;
+      } else if (v === 'help') {
+        body = `<div class="stack"><div class="drv-info-card"><strong>Tổng đài Tài xế Cao Lãnh (24/7)</strong><div class="small muted" style="margin:4px 0 10px">Hỗ trợ sự cố đơn hàng, COD & bản đồ</div><a class="btn btn-primary btn-sm" href="tel:19001234">📞 Gọi 1900 1234</a></div></div>`;
+      } else if (v === 'settings') {
+        body = `<div class="drv-info-card stack" style="gap:6px">
+          <div class="row-between"><span class="muted">Họ tên</span><strong>${state.drvName}</strong></div>
+          <div class="row-between"><span class="muted">Biển số xe</span><strong class="mono">${state.drvPlate}</strong></div>
+          <div class="row-between"><span class="muted">Khu vực</span><strong style="color:#12915c">TP. Cao Lãnh</strong></div>
+        </div>`;
+      }
+
+      return `
+        <div class="drv-subpage">
+          <div class="drv-subpage-header">
+            <button class="drv-back-btn" onclick="state.drvSubView=null;render()">←</button>
+            <h3>${titles[v] || ''}</h3>
+          </div>
+          <div class="drv-subpage-body">${body}</div>
+        </div>
+      `;
+    }
+
+    function renderDriver() {
+      const gmapUrl = `https://maps.google.com/maps?q=${state.drvSpot.lat},${state.drvSpot.lng}&hl=vi&z=15&output=embed`;
+      const stageLabels = ['Tài xế đã nhận', 'Đã đến quán', 'Đã lấy hàng', 'Đang giao tới khách'];
+      const stageActions = ['1. Đã đến quán', '2. Đã lấy hàng', '3. Đang giao tới khách', '4. Hoàn tất Đã giao'];
+
+      const statusOnDark = Boolean(state.drvSubView && !state.drvDrawer && !state.drvSplash);
+
+      return `
+        <div class="drv-stage">
+          <div class="drv-phone-shell" aria-label="Khung điện thoại iPhone 14 Pro">
+            <span class="iphone-btn iphone-btn-mute" aria-hidden="true"></span>
+            <span class="iphone-btn iphone-btn-vol-up" aria-hidden="true"></span>
+            <span class="iphone-btn iphone-btn-vol-down" aria-hidden="true"></span>
+            <span class="iphone-btn iphone-btn-power" aria-hidden="true"></span>
+
+            <div class="drv-phone-screen">
+              <div class="iphone-statusbar ${statusOnDark ? 'on-dark' : ''}" aria-hidden="true">
+                <span class="iphone-time">9:41</span>
+                <div class="iphone-dynamic-island">
+                  <span class="iphone-camera-lens"></span>
+                </div>
+                <div class="iphone-status-icons">
+                  <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor">
+                    <rect x="0" y="7" width="3" height="4" rx="1"/>
+                    <rect x="4.3" y="5" width="3" height="6" rx="1"/>
+                    <rect x="8.6" y="2.5" width="3" height="8.5" rx="1"/>
+                    <rect x="12.9" y="0" width="3" height="11" rx="1"/>
+                  </svg>
+                  <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                    <path d="M1.5 4.2C5.2 0.8 10.8 0.8 14.5 4.2"/>
+                    <path d="M4.2 7C6.4 5 9.6 5 11.8 7"/>
+                    <circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/>
+                  </svg>
+                  <svg width="24" height="12" viewBox="0 0 26 12" fill="none">
+                    <rect x="0.75" y="1" width="21.5" height="10" rx="2.6" stroke="currentColor" stroke-width="1.2" opacity="0.45"/>
+                    <rect x="2.5" y="2.75" width="16.5" height="6.5" rx="1.4" fill="currentColor"/>
+                    <path d="M24 4.2C24.8 4.6 24.8 7.4 24 7.8V4.2Z" fill="currentColor" opacity="0.55"/>
+                  </svg>
+                </div>
+              </div>
+
+            ${state.drvSplash ? `
+              <div class="drv-splash" onclick="state.drvSplash=false;render()">
+                <div class="drv-splash-center">
+                  ${renderDriverLogoSVG(88)}
+                  <div class="drv-splash-title"><span>Tài xế</span><span>Cao Lãnh</span></div>
+                </div>
+                <div class="drv-splash-pill">FoodCaoLanh • Bản đồ Google Maps</div>
+              </div>
+            ` : ''}
+
+            ${state.drvDrawer ? `
+              <div class="drv-drawer-backdrop" onclick="state.drvDrawer=false;render()">
+                <aside class="drv-drawer" onclick="event.stopPropagation()">
+                  <div class="drv-drawer-profile">
+                    <div class="drv-avatar-lg"><span>BT</span><span class="drv-status-dot ${state.drvOnline ? 'online' : ''}"></span></div>
+                    <div class="drv-drawer-name">${state.drvName}</div>
+                    <div class="drv-drawer-sub">Tài xế Cao Lãnh • ${state.drvPlate}</div>
+                  </div>
+                  <div class="drv-drawer-menu">
+                    <div class="drv-drawer-item" onclick="drvToggleOnline()">
+                      <span>Trạng thái hoạt động</span>
+                      <button class="drv-ios-switch ${state.drvOnline ? 'on' : ''}" onclick="event.stopPropagation();drvToggleOnline()"></button>
+                    </div>
+                    ${[
+                      ['destinations', 'Điểm đến của tôi'],
+                      ['notifications', 'Thông báo'],
+                      ['earnings', 'Thu nhập'],
+                      ['wallet', 'Ví'],
+                      ['tier', 'Cấp độ'],
+                      ['violations', 'Điểm vi phạm'],
+                      ['history', 'Lịch sử đơn hàng'],
+                      ['help', 'Trung tâm Trợ giúp'],
+                      ['settings', 'Cài đặt']
+                    ].map(([k, lbl]) => `
+                      <button class="drv-drawer-item" onclick="state.drvDrawer=false;state.drvSubView='${k}';render()">
+                        <span>${lbl}</span><span class="drv-chevron">›</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </aside>
+              </div>
+            ` : ''}
+
+            ${state.drvSubView ? renderDriverSubView() : `
+              <header class="drv-header">
+                <button class="drv-header-profile" onclick="state.drvDrawer=true;render()">
+                  <div class="drv-avatar-sm"><span>BT</span><span class="drv-status-dot ${state.drvOnline ? 'online' : ''}"></span></div>
+                  <div style="text-align:left">
+                    <div class="drv-header-name">${state.drvName}</div>
+                    <div class="drv-header-status ${state.drvOnline ? 'online' : ''}">${state.drvOnline ? 'Đang hoạt động • Cao Lãnh' : 'Tạm nghỉ'}</div>
+                  </div>
+                </button>
+                <div class="drv-header-actions">
+                  <button class="drv-icon-chip" onclick="state.drvSubView='destinations';render()">📍 Cao Lãnh</button>
+                  <button class="drv-icon-chip" onclick="state.drvDrawer=true;render()">☰</button>
+                </div>
+              </header>
+
+              <nav class="drv-tabs">
+                <button class="drv-tab ${state.drvTab === 'freepick' ? 'active' : ''}" onclick="state.drvTab='freepick';render()">
+                  FREE-PICK ${state.drvOnline && state.drvAvailable.length ? `<span class="drv-tab-count">${state.drvAvailable.length}</span>` : ''}
+                </button>
+                <button class="drv-tab ${state.drvTab === 'active' ? 'active' : ''}" onclick="state.drvTab='active';render()">
+                  ĐANG LÀM ${state.drvActiveOrder ? `<span class="drv-tab-count">1</span>` : ''}
+                </button>
+              </nav>
+
+              ${state.drvTab === 'freepick' ? `
+                <div class="drv-map-area">
+                  <iframe class="drv-gmap-iframe" src="${gmapUrl}" loading="lazy" allowfullscreen></iframe>
+                  ${state.drvActiveOrder ? `
+                    <div class="drv-map-top-banner" onclick="state.drvTab='active';render()">
+                      <span>🛵 Đang giao đơn <strong class="mono">${state.drvActiveOrder.code}</strong></span>
+                      <strong>Mở ĐANG LÀM →</strong>
+                    </div>
+                  ` : ''}
+                  ${state.drvOnline ? `
+                    <div class="drv-orders-sheet">
+                      <button class="drv-sheet-handle" onclick="state.drvOrdersSheetOpen=!state.drvOrdersSheetOpen;render()">
+                        <span class="drv-sheet-bar"></span>
+                        <div class="row-between" style="width:100%">
+                          <strong style="font-size:13px;color:#0f7a4d">Đơn Free-Pick quanh Cao Lãnh (${state.drvAvailable.length})</strong>
+                          <span class="small muted">${state.drvOrdersSheetOpen ? 'Thu gọn ▾' : 'Mở rộng ▴'}</span>
+                        </div>
+                      </button>
+                      ${state.drvOrdersSheetOpen ? `
+                        <div class="drv-sheet-list">
+                          ${state.drvAvailable.length === 0 ? `<div class="small muted" style="text-align:center;padding:10px">Đang tìm đơn mới quanh ${state.drvSpot.name}...</div>` : state.drvAvailable.map(o => `
+                            <div class="drv-order-mini">
+                              <div style="flex:1;min-width:0">
+                                <div class="row" style="gap:6px">
+                                  <strong class="mono" style="font-size:13px">#${o.code.slice(-4)}</strong>
+                                  <span class="badge badge-brand">Ship ${money(o.shippingFee)}</span>
+                                  <span class="badge badge-neutral">${o.paymentMethod}</span>
+                                </div>
+                                <div class="small"><span style="color:#16a34a">●</span> <strong>${o.restaurantName}</strong> (${o.pickupKm} km)</div>
+                                <div class="small muted"><span style="color:#ef4444">●</span> ${o.deliveryAddress}</div>
+                              </div>
+                              <button class="btn btn-primary btn-sm btn-pill" ${state.drvActiveOrder ? 'disabled' : ''} onclick="drvAcceptOrder('${o.id}')">
+                                ${state.drvActiveOrder ? 'Đang có đơn' : 'Nhận đơn'}
+                              </button>
+                            </div>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+              ` : `
+                <div class="drv-active-tab-body">
+                  ${!state.drvActiveOrder ? `
+                    <div class="empty">Chưa có đơn hàng nào đang làm.<div style="margin-top:10px"><button class="btn btn-primary btn-sm" onclick="state.drvTab='freepick';render()">← Về bản đồ FREE-PICK</button></div></div>
+                  ` : (() => {
+                    const o = state.drvActiveOrder;
+                    const fin = calcDriverOrderFinance(o);
+                    return `
+                    <div class="stack" style="gap:10px">
+                      <div class="drv-bill-card">
+                        <div class="row-between">
+                          <div class="row" style="gap:6px">
+                            <strong class="mono" style="font-size:14.5px">#${o.code}</strong>
+                            <span class="badge ${o.paymentMethod === 'COD' ? 'badge-warn' : 'badge-blue'}">${o.paymentMethod}</span>
+                          </div>
+                          <span class="badge badge-brand">${stageLabels[state.drvActiveStage]}</span>
+                        </div>
+                      </div>
+
+                      <!-- 1. Thông tin quán -->
+                      <div class="drv-bill-card">
+                        <div class="drv-bill-title">
+                          <span>🏪 Thông tin quán (Lấy hàng)</span>
+                          <span class="mono" style="font-weight:700">${o.pickupKm} km</span>
+                        </div>
+                        <div class="drv-kv"><span class="drv-kv-label">Tên quán</span><span class="drv-kv-val">${o.restaurantName}</span></div>
+                        <div class="drv-kv"><span class="drv-kv-label">Địa chỉ quán</span><span class="drv-kv-val">${o.restaurantAddress}</span></div>
+                        <div class="drv-kv"><span class="drv-kv-label">SĐT quán</span><span class="drv-kv-val mono">${o.restaurantPhone || '0277 3851 000'}</span></div>
+                        <a class="btn btn-sm btn-block" href="tel:${(o.restaurantPhone || '').replace(/\s+/g, '')}">📞 Gọi cho quán</a>
+                      </div>
+
+                      <!-- 2. Thông tin khách hàng -->
+                      <div class="drv-bill-card">
+                        <div class="drv-bill-title">
+                          <span>👤 Thông tin khách hàng (Giao hàng)</span>
+                          <span class="mono" style="font-weight:700">${o.deliveryKm} km</span>
+                        </div>
+                        <div class="drv-kv"><span class="drv-kv-label">Khách hàng</span><span class="drv-kv-val">${o.customerName}</span></div>
+                        <div class="drv-kv"><span class="drv-kv-label">SĐT khách</span><span class="drv-kv-val mono">${o.customerPhone}</span></div>
+                        <div class="drv-kv"><span class="drv-kv-label">Địa chỉ khách</span><span class="drv-kv-val">${o.deliveryAddress}</span></div>
+                        ${o.customerNote ? `<div class="drv-kv"><span class="drv-kv-label">Ghi chú</span><span class="drv-kv-val" style="color:#b4690e">${o.customerNote}</span></div>` : ''}
+                        <a class="btn btn-primary btn-sm btn-block" href="tel:${o.customerPhone}">📞 Gọi cho khách (${o.customerPhone})</a>
+                      </div>
+
+                      <!-- 3. Chi tiết đơn hàng -->
+                      <div class="drv-bill-card">
+                        <div class="drv-bill-title">
+                          <span>🧾 Chi tiết đơn hàng</span>
+                          <span>${fin.itemList.reduce((s, i) => s + i.qty, 0)} món</span>
+                        </div>
+                        <table class="drv-items-table">
+                          <thead>
+                            <tr>
+                              <th style="text-align:left">Tên món</th>
+                              <th style="text-align:center;width:36px">SL</th>
+                              <th style="text-align:right;width:86px">Thành tiền</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            ${fin.itemList.map(it => `
+                              <tr>
+                                <td><strong>${it.name}</strong></td>
+                                <td style="text-align:center" class="mono">×${it.qty}</td>
+                                <td style="text-align:right" class="mono">${money(it.qty * it.unitPrice)}</td>
+                              </tr>
+                            `).join('')}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      <!-- 4. Hóa đơn quán -->
+                      <div class="drv-bill-card">
+                        <div class="drv-bill-title">
+                          <span>🏬 Hóa đơn quán</span>
+                          <span class="badge ${fin.payByWallet ? 'badge-blue' : 'badge-warn'}">${fin.payByWallet ? 'Trừ Ví tài xế' : 'Trả tiền mặt'}</span>
+                        </div>
+                        <div class="drv-kv"><span class="drv-kv-label">Giá trị đơn hàng</span><span class="drv-kv-val mono">${money(fin.subtotal)}</span></div>
+                        <div class="drv-kv"><span class="drv-kv-label">Giá trị đơn khấu trừ</span><span class="drv-kv-val mono" style="color:var(--accent)">-${money(fin.restaurantDiscount)}</span></div>
+                        <div class="drv-kv"><span class="drv-kv-label">Phí dịch vụ của quán (${Math.round(fin.serviceFeeRate * 100)}%)</span><span class="drv-kv-val mono" style="color:var(--danger)">-${money(fin.serviceFee)}</span></div>
+                        <div class="drv-bill-total">
+                          <span>Trả quán</span>
+                          <span class="mono" style="color:var(--accent)">${money(fin.payToMerchant)}</span>
+                        </div>
+                        ${o.paymentMethod === 'COD' ? `
+                          <div class="drv-pay-toggle">
+                            <button type="button" class="drv-pay-opt ${state.drvPayMerchantMode === 'cash' ? 'active' : ''}" onclick="state.drvPayMerchantMode='cash';render()">💵 Trả tiền mặt</button>
+                            <button type="button" class="drv-pay-opt ${state.drvPayMerchantMode === 'wallet' ? 'active' : ''}" onclick="state.drvPayMerchantMode='wallet';render()">💳 Trả bằng Ví TX</button>
+                          </div>
+                        ` : ''}
+                        <div class="drv-pay-mode-note">
+                          ${fin.payByWallet
+                            ? `<strong>Trả quán bằng Ví tài xế:</strong> Không cần trả tiền mặt tại quán. Hệ thống sẽ tự động trừ <strong class="mono">${money(fin.payToMerchant)}</strong> vào Ví tài xế khi hoàn thành đơn.`
+                            : `<strong>Trả quán bằng tiền mặt:</strong> Ứng <strong class="mono">${money(fin.payToMerchant)}</strong> tiền mặt cho quán (nếu không trả tiền mặt, chọn <em>Trả bằng Ví TX</em> để trừ ví khi hoàn thành đơn).`
+                          }
+                        </div>
+                      </div>
+
+                      <!-- 5. Hóa đơn khách -->
+                      <div class="drv-bill-card">
+                        <div class="drv-bill-title">
+                          <span>🧾 Hóa đơn khách</span>
+                          <span class="badge ${o.paymentMethod === 'COD' ? 'badge-warn' : 'badge-brand'}">${o.paymentMethod === 'COD' ? 'Thu tiền mặt COD' : 'Đã TT Online'}</span>
+                        </div>
+                        <div class="drv-kv"><span class="drv-kv-label">Tổng tiền món</span><span class="drv-kv-val mono">${money(fin.subtotal)}</span></div>
+                        <div class="drv-kv"><span class="drv-kv-label">Phí giao hàng (${o.deliveryKm} km)</span><span class="drv-kv-val mono">+${money(o.shippingFee)}</span></div>
+                        <div class="drv-kv"><span class="drv-kv-label">Khuyến mãi khách</span><span class="drv-kv-val mono" style="color:var(--brand)">-${money(fin.customerDiscount)}</span></div>
+                        <div class="drv-kv"><span class="drv-kv-label">Tổng hóa đơn khách</span><span class="drv-kv-val mono">${money(fin.customerTotal)}</span></div>
+                        <div class="drv-bill-total">
+                          <span>Thu tiền mặt của khách</span>
+                          <span class="mono" style="color:${fin.collectCashFromCustomer > 0 ? 'var(--danger)' : 'var(--brand)'}">
+                            ${fin.collectCashFromCustomer > 0 ? money(fin.collectCashFromCustomer) : '0 đ (Đã thanh toán)'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <!-- 6. Tài xế nhận được -->
+                      <div class="drv-earn-box">
+                        <div class="drv-bill-title" style="border-bottom-color:#bfe6d2">
+                          <span>💰 Tài xế nhận được</span>
+                          <span class="badge badge-brand">Thu nhập chuyến</span>
+                        </div>
+                        <div class="drv-kv"><span class="drv-kv-label">Phí giao hàng</span><span class="drv-kv-val mono">${money(o.shippingFee)}</span></div>
+                        ${fin.driverBonus > 0 ? `<div class="drv-kv"><span class="drv-kv-label">Thưởng đơn Cao Lãnh</span><span class="drv-kv-val mono">+${money(fin.driverBonus)}</span></div>` : ''}
+                        <div class="drv-bill-total" style="border-top-color:#bfe6d2;font-size:15px">
+                          <span style="color:#0b613d">Tổng tài xế nhận được</span>
+                          <span class="mono" style="color:#0f7a4d">+${money(fin.driverReceive)}</span>
+                        </div>
+                      </div>
+
+                      ${state.drvActiveStage === 3 && o.paymentMethod === 'COD' ? `
+                        <label class="row" style="padding:10px;background:var(--warn-soft);border-radius:10px;cursor:pointer;border:1px solid #f4deb8">
+                          <input type="checkbox" ${state.drvCodChecked ? 'checked' : ''} onchange="state.drvCodChecked=this.checked;render()" />
+                          <strong class="small">Xác nhận đã thu đủ ${money(fin.collectCashFromCustomer)} tiền mặt COD</strong>
+                        </label>
+                      ` : ''}
+                      <button class="btn btn-primary btn-block" style="padding:11px 14px;font-size:14px" onclick="drvAdvanceStage()">${stageActions[state.drvActiveStage]}</button>
+                    </div>
+                  `;
+                  })()}
+                </div>
+              `}
+
+              ${!state.drvOnline ? `
+                <div class="drv-bottom-bar">
+                  <div class="drv-ready-slider" onclick="drvToggleOnline()">
+                    <div class="drv-ready-knob">›</div>
+                    <span class="drv-ready-label">Sẵn sàng hoạt động</span>
+                  </div>
+                </div>
+              ` : ''}
+            `}
+              <div class="iphone-home-indicator" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 3. CUSTOMER PORTAL
+    // =========================================================
+    function addCart(restId, itemId) {
+      const r = RESTAURANTS.find(x => x.id === restId);
+      const it = r.menu.find(x => x.id === itemId);
+      const ex = state.cart.find(c => c.id === itemId);
+      if (ex) ex.qty++;
+      else state.cart.push({ restId: r.id, restName: r.name, id: it.id, name: it.name, price: it.price, qty: 1 });
+      toast(`Đã thêm "${it.name}" vào giỏ hàng`);
+      render();
+    }
+
+    function renderCustomer() {
+      const cartCount = state.cart.reduce((s, i) => s + i.qty, 0);
+      const navs = [
+        ['home', '🏠 Trang chủ'],
+        ['cart', `🛒 Giỏ hàng ${cartCount ? `(${cartCount})` : ''}`],
+        ['tracking', '📦 Theo dõi đơn'],
+        ['history', '📜 Lịch sử'],
+        ['account', '💳 Ví & Cài đặt']
+      ];
+      let body = '';
+
+      if (state.custPage === 'home') {
+        const cats = ['Tất cả', 'Phở', 'Cơm', 'Bún', 'Trà sữa', 'Hủ tiếu', 'Bánh xèo'];
+        const list = RESTAURANTS.filter(r =>
+          (state.custCategory === 'Tất cả' || r.category === state.custCategory) &&
+          (!state.custSearch || r.name.toLowerCase().includes(state.custSearch.toLowerCase()))
+        );
+        body = `
+          <div class="stack">
+            <section class="hero-banner">
+              <div>
+                <h1>Đặt món nhanh<br/>Giao tận nơi</h1>
+                <p>Thưởng thức đặc sản Cao Lãnh nóng hổi mọi lúc, mọi nơi — phí ship minh bạch theo km!</p>
+                <button class="hero-cta" onclick="state.selectedRestId='r1';state.custPage='restaurant';render()">Đặt ngay →</button>
+              </div>
+              <div style="text-align:center;font-size:74px">🛵🍜</div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Ưu đãi hôm nay</h2>
+                <span class="small" style="color:var(--brand);font-weight:700">Mã CAOLANH15K • GIAM10PT</span>
+              </div>
+              <div class="promo-grid">
+                ${RESTAURANTS.slice(0, 4).map((r, i) => `
+                  <div class="promo-card" onclick="state.selectedRestId='${r.id}';state.custPage='restaurant';render()">
+                    <div class="promo-thumb">${r.emoji}</div>
+                    ${i === 0 ? '<span class="promo-tag">-30%</span>' : i === 1 ? '<span class="promo-tag">-15K</span>' : ''}
+                    <div class="promo-meta">
+                      <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.name}</div>
+                      <div class="small muted">★ ${r.rating} • ~${r.eta}p</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Khám phá quán ăn Cao Lãnh (${list.length})</h2>
+                <input style="padding:8px 12px;border:1px solid var(--border);border-radius:10px;min-width:220px;font:inherit" placeholder="Tìm phở, cơm tấm, bún cá..." value="${state.custSearch}" oninput="state.custSearch=this.value;render()" />
+              </div>
+              <div class="row" style="margin-bottom:14px">
+                ${cats.map(c => `<button class="pill ${state.custCategory === c ? 'active' : ''}" onclick="state.custCategory='${c}';render()">${c}</button>`).join('')}
+              </div>
+              <div class="rest-grid">
+                ${list.map(r => `
+                  <article class="rest-card" onclick="state.selectedRestId='${r.id}';state.custPage='restaurant';render()">
+                    <div class="rest-cover">${r.emoji}</div>
+                    <div class="rest-body">
+                      <div class="rest-name">${r.name}</div>
+                      <div class="small muted">${r.address}</div>
+                      <div class="row-between" style="margin-top:auto;padding-top:6px">
+                        <span class="badge badge-warn">★ ${r.rating} (${r.reviews})</span>
+                        <span class="small muted mono">${r.dist} km • ~${r.eta}p</span>
+                      </div>
+                    </div>
+                  </article>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+        `;
+      } else if (state.custPage === 'restaurant') {
+        const r = RESTAURANTS.find(x => x.id === state.selectedRestId) || RESTAURANTS[0];
+        body = `
+          <div class="stack">
+            <button class="btn btn-sm" style="align-self:flex-start" onclick="state.custPage='home';render()">← Quay lại danh sách quán</button>
+            <section class="panel row-between">
+              <div class="row" style="gap:14px">
+                <div style="width:68px;height:68px;border-radius:14px;background:var(--brand-soft);display:grid;place-items:center;font-size:36px">${r.emoji}</div>
+                <div>
+                  <h2 style="margin:0">${r.name}</h2>
+                  <div class="small muted">${r.address} • ★ ${r.rating} (${r.reviews} đánh giá)</div>
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="state.custPage='cart';render()">Xem giỏ hàng (${cartCount})</button>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><h3>Thực đơn món ăn</h3></div>
+              <div class="menu-grid">
+                ${r.menu.map(m => `
+                  <div class="menu-card ${m.avail ? '' : 'off'}">
+                    <div>
+                      <strong>${m.name}</strong>
+                      <div class="price" style="margin-top:4px">${money(m.price)}</div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" ${m.avail ? '' : 'disabled'} onclick="addCart('${r.id}','${m.id}')">${m.avail ? '+ Thêm vào giỏ' : 'Hết hàng'}</button>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+        `;
+      } else if (state.custPage === 'cart') {
+        const sub = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+        const ship = sub > 0 ? 15000 : 0;
+        const disc = state.coupon === 'CAOLANH15K' && sub >= 60000 ? 15000 : 0;
+        body = `
+          <div class="two-col">
+            <section class="panel stack">
+              <div class="panel-head"><h2>Giỏ hàng của bạn</h2></div>
+              ${state.cart.length === 0 ? '<div class="empty">Giỏ hàng trống.</div>' : state.cart.map((c, idx) => `
+                <div class="order-card" style="flex-direction:row;align-items:center;justify-content:space-between">
+                  <div><strong>${c.name}</strong><div class="small muted">${c.restName}</div></div>
+                  <div class="row">
+                    <span class="price">${money(c.price * c.qty)}</span>
+                    <button class="btn btn-sm" onclick="state.cart[${idx}].qty--;if(state.cart[${idx}].qty<=0)state.cart.splice(${idx},1);render()">-</button>
+                    <strong>${c.qty}</strong>
+                    <button class="btn btn-sm" onclick="state.cart[${idx}].qty++;render()">+</button>
+                  </div>
+                </div>
+              `).join('')}
+            </section>
+            <section class="panel stack">
+              <h3>Thanh toán</h3>
+              <div class="field"><label>Địa chỉ giao hàng</label><input value="783 Phạm Hữu Lầu, P.6, TP. Cao Lãnh" /></div>
+              <div class="field"><label>Mã giảm giá</label><input value="${state.coupon}" oninput="state.coupon=this.value.toUpperCase();render()" /></div>
+              <div class="row-between"><span>Tạm tính</span><strong class="mono">${money(sub)}</strong></div>
+              <div class="row-between"><span>Phí ship (1.2 km)</span><strong class="mono">${money(ship)}</strong></div>
+              <div class="row-between" style="color:var(--brand)"><span>Giảm giá</span><strong class="mono">-${money(disc)}</strong></div>
+              <div class="row-between" style="border-top:1px solid var(--border);padding-top:10px;font-size:16px"><strong>Tổng cộng</strong><strong class="mono" style="color:var(--brand)">${money(Math.max(0, sub + ship - disc))}</strong></div>
+              <button class="btn btn-primary btn-block" ${sub === 0 ? 'disabled' : ''} onclick="state.cart=[];state.custPage='tracking';toast('Đặt đơn thành công! Đang theo dõi trực tuyến.');render()">Đặt hàng ngay (COD)</button>
+            </section>
+          </div>
+        `;
+      } else if (state.custPage === 'tracking') {
+        const steps = ['Chờ duyệt', 'Đã nhận', 'Chế biến', 'Chờ tài xế', 'Tài xế nhận', 'Lấy hàng', 'Đang giao', 'Đã giao'];
+        body = `
+          <section class="panel stack">
+            <div class="row-between">
+              <div><h2 style="margin:0">Đơn hàng #FCL-2410</h2><div class="small muted">Phở Bò Gia Truyền Cao Lãnh • Tài xế: Bùi Trung Tín (66B1-452.18)</div></div>
+              <button class="btn btn-sm" onclick="state.trackingStep=(state.trackingStep+1)%8;render()">Mô phỏng bước tiếp →</button>
+            </div>
+            <div class="timeline">
+              ${steps.map((s, i) => `<div class="t-step ${i < state.trackingStep ? 'done' : i === state.trackingStep ? 'now' : ''}">${s}</div>`).join('')}
+            </div>
+            <div class="note-bar">Trạng thái hiện tại: <strong>${steps[state.trackingStep]}</strong> • Dự kiến giao trong 12 phút tại TP. Cao Lãnh.</div>
+          </section>
+        `;
+      } else if (state.custPage === 'history') {
+        body = `<section class="panel stack"><h2>Lịch sử đơn hàng</h2><div class="order-card"><div class="row-between"><strong class="mono">#FCL-2401</strong><span class="badge badge-brand">Đã giao</span></div><div>Bún Cá Lóc Đồng Tháp • 2 món</div><div class="small muted">Tổng thanh toán: 95.000 đ • Hôm qua</div></div></section>`;
+      } else {
+        body = `<section class="panel stack"><h2>Ví & Cài đặt khách hàng</h2><div class="stat"><div class="stat-label">Khách hàng</div><div class="stat-val">Nguyễn Minh Khang (0901000001)</div></div><div class="note-bar">Địa chỉ mặc định: 783 Phạm Hữu Lầu, P.6, TP. Cao Lãnh, Đồng Tháp</div></section>`;
+      }
+
+      return wrapPortal('Khách hàng', 'KH', 'Nguyễn Minh Khang', navs, state.custPage, p => `state.custPage='${p}';render()`, body);
+    }
+
+    // =========================================================
+    // 4. RESTAURANT PORTAL
+    // =========================================================
+    function renderRestaurant() {
+      const navs = [
+        ['dashboard', '🏠 Tổng quan'],
+        ['orders', '📦 Đơn hàng'],
+        ['stats', '📊 Doanh thu'],
+        ['menu', '📋 Quản lý menu'],
+        ['info', '⚙️ Cài đặt']
+      ];
+      let body = '';
+      if (state.restPage === 'dashboard' || state.restPage === 'stats') {
+        body = `
+          <div class="stack">
+            <div class="grid-3">
+              <div class="stat"><div class="stat-label">Doanh thu hôm nay</div><div class="stat-val" style="color:var(--brand)">4.850.000 đ</div></div>
+              <div class="stat"><div class="stat-label">Đơn đang xử lý</div><div class="stat-val">${state.restOrders.length} đơn</div></div>
+              <div class="stat"><div class="stat-label">Đánh giá quán</div><div class="stat-val">★ 4.9</div></div>
+            </div>
+            <section class="panel">
+              <div class="panel-head"><h3>Biểu đồ doanh thu 7 ngày (TP. Cao Lãnh)</h3><span class="badge badge-brand">↑ +14%</span></div>
+              <svg viewBox="0 0 500 140" style="width:100%;height:150px">
+                <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#179b64" stop-opacity="0.35"/><stop offset="100%" stop-color="#179b64" stop-opacity="0.02"/></linearGradient></defs>
+                <path d="M20 110 L95 88 L170 95 L245 62 L320 70 L395 36 L475 24 L475 130 L20 130 Z" fill="url(#g1)"/>
+                <polyline fill="none" stroke="#0f7a4d" stroke-width="3" points="20,110 95,88 170,95 245,62 320,70 395,36 475,24"/>
+              </svg>
+            </section>
+          </div>
+        `;
+      } else if (state.restPage === 'orders') {
+        body = `<section class="panel stack"><h2>Đơn hàng tại quán (${state.restOrders.length})</h2>
+          ${state.restOrders.map((o, i) => `
+            <div class="order-card">
+              <div class="row-between"><strong class="mono">${o.code}</strong><span class="badge badge-accent">${o.status}</span></div>
+              <div><strong>${o.customer}</strong> • ${o.items}</div>
+              <div class="row-between">
+                <span class="price">${money(o.total)}</span>
+                <button class="btn btn-primary btn-sm" onclick="state.restOrders[${i}].status=state.restOrders[${i}].status==='Pending'?'Preparing':'WaitingForDriver';toast('Đã cập nhật trạng thái đơn ${o.code}');render()">Chuyển bước tiếp →</button>
+              </div>
+            </div>
+          `).join('')}
+        </section>`;
+      } else if (state.restPage === 'menu') {
+        const r = RESTAURANTS[0];
+        body = `<section class="panel stack"><h2>Quản lý thực đơn — ${r.name}</h2>
+          <div class="menu-grid">${r.menu.map((m, i) => `
+            <div class="menu-card ${m.avail ? '' : 'off'}">
+              <div><strong>${m.name}</strong><div class="price">${money(m.price)}</div></div>
+              <button class="btn btn-sm" onclick="RESTAURANTS[0].menu[${i}].avail=!RESTAURANTS[0].menu[${i}].avail;render()">${m.avail ? '🟢 Đang bán (Tắt)' : '⚪ Tạm hết (Bật)'}</button>
+            </div>
+          `).join('')}</div>
+        </section>`;
+      } else {
+        body = `<section class="panel stack"><h2>Thông tin quán</h2><div class="field"><label>Tên quán</label><input value="Phở Bò Gia Truyền Cao Lãnh"/></div><div class="field"><label>Địa chỉ</label><input value="45 Lý Thường Kiệt, P.1, TP. Cao Lãnh"/></div><button class="btn btn-primary" onclick="toast('Đã lưu thông tin quán!')">Lưu thay đổi</button></section>`;
+      }
+      return wrapPortal('Chủ quán', 'CQ', 'Phở Bò Gia Truyền Cao Lãnh', navs, state.restPage, p => `state.restPage='${p}';render()`, body);
+    }
+
+    // =========================================================
+    // 5. ADMIN PORTAL
+    // =========================================================
+    function renderAdmin() {
+      const navs = [
+        ['reports', '📊 Thống kê'],
+        ['users', '👥 Người dùng'],
+        ['approvals', '✅ Duyệt quán & tài xế'],
+        ['coupons', '🏷️ Mã giảm giá'],
+        ['shipping', '🛵 Phí ship km'],
+        ['logs', '📜 Nhật ký đơn']
+      ];
+      let body = '';
+      if (state.adminPage === 'reports') {
+        body = `
+          <div class="stack">
+            <div class="grid-4">
+              <div class="stat"><div class="stat-label">Tổng người dùng</div><div class="stat-val">128</div></div>
+              <div class="stat"><div class="stat-label">Quán hoạt động</div><div class="stat-val" style="color:var(--brand)">6 quán</div></div>
+              <div class="stat"><div class="stat-label">Tài xế Cao Lãnh</div><div class="stat-val">12 TX</div></div>
+              <div class="stat"><div class="stat-label">GMV tháng này</div><div class="stat-val" style="color:var(--accent)">86,4M đ</div></div>
+            </div>
+            <section class="panel">
+              <div class="panel-head"><h3>Tăng trưởng đơn hàng & doanh thu Cao Lãnh</h3></div>
+              <div class="note-bar">Hệ thống vận hành ổn định • 98.4% đơn giao đúng hẹn trong vòng 25 phút.</div>
+            </section>
+          </div>
+        `;
+      } else if (state.adminPage === 'approvals') {
+        body = `<section class="panel stack"><h2>Hồ sơ chờ phê duyệt</h2>
+          ${state.pendingApprovals.map((a, i) => `
+            <div class="order-card" style="flex-direction:row;align-items:center;justify-content:space-between">
+              <div><span class="badge badge-warn">${a.type}</span> <strong style="margin-left:6px">${a.name}</strong><div class="small muted">${a.info}</div></div>
+              <button class="btn btn-primary btn-sm" ${a.approved ? 'disabled' : ''} onclick="state.pendingApprovals[${i}].approved=true;toast('Đã phê duyệt ${a.name}!');render()">${a.approved ? '✓ Đã duyệt' : 'Phê duyệt'}</button>
+            </div>
+          `).join('')}
+        </section>`;
+      } else if (state.adminPage === 'users') {
+        body = `<section class="panel"><div class="panel-head"><h2>Danh sách tài khoản</h2></div><div class="table-wrap"><table><thead><tr><th>Họ tên</th><th>SĐT</th><th>Vai trò</th><th>Trạng thái</th></tr></thead><tbody>
+          <tr><td>Nguyễn Minh Khang</td><td class="mono">0901000001</td><td>Customer</td><td><span class="badge badge-brand">Hoạt động</span></td></tr>
+          <tr><td>Chủ quán Phở Cao Lãnh</td><td class="mono">0902000001</td><td>Restaurant</td><td><span class="badge badge-brand">Hoạt động</span></td></tr>
+          <tr><td>Bùi Trung Tín</td><td class="mono">0903000001</td><td>Driver</td><td><span class="badge badge-brand">Online</span></td></tr>
+        </tbody></table></div></section>`;
+      } else if (state.adminPage === 'coupons') {
+        body = `<section class="panel stack"><h2>Mã giảm giá đang chạy</h2><div class="order-card"><div class="row-between"><strong class="mono">CAOLANH15K</strong><span class="badge badge-brand">Giảm 15.000 đ</span></div><div class="small muted">Áp dụng cho đơn từ 60.000 đ khu vực TP. Cao Lãnh</div></div></section>`;
+      } else if (state.adminPage === 'shipping') {
+        body = `<section class="panel stack"><h2>Cấu hình phí ship theo km</h2><div class="grid-2"><div class="field"><label>Giá mở cửa (2 km đầu)</label><input value="15000"/></div><div class="field"><label>Phụ phí mỗi km tiếp theo</label><input value="4500"/></div></div><button class="btn btn-primary" style="align-self:flex-start" onclick="toast('Đã lưu cấu hình phí ship!')">Lưu cấu hình</button></section>`;
+      } else {
+        body = `<section class="panel stack"><h2>Nhật ký đơn hàng</h2><div class="order-card"><strong class="mono">#FCL-2410</strong><div class="small muted">Customer tạo đơn → Quán xác nhận → Tài xế Cao Lãnh nhận đơn</div></div></section>`;
+      }
+      return wrapPortal('Admin', 'A', 'Quản trị hệ thống', navs, state.adminPage, p => `state.adminPage='${p}';render()`, body);
+    }
+
+    function renderAuth() {
+      return `
+        <section class="panel stack" style="max-width:440px;margin:24px auto">
+          <h2 style="margin:0">${state.authMode === 'login' ? 'Đăng nhập FoodCaoLanh' : 'Đăng ký tài khoản mới'}</h2>
+          <div class="field"><label>Số điện thoại</label><input value="0903000001" /></div>
+          <div class="field"><label>Mật khẩu</label><input type="password" value="FoodCL#123" /></div>
+          <button class="btn btn-primary btn-block" onclick="switchRole('driver');toast('Đăng nhập thành công!')">${state.authMode === 'login' ? 'Đăng nhập ngay' : 'Tạo tài khoản'}</button>
+          <button class="btn btn-sm" onclick="state.authMode=state.authMode==='login'?'register':'login';render()">${state.authMode === 'login' ? 'Chưa có tài khoản? Đăng ký' : 'Đã có tài khoản? Đăng nhập'}</button>
+        </section>
+      `;
+    }
+
+    function wrapPortal(label, initials, subtitle, navs, activeKey, onNavCode, bodyHtml) {
+      return `
+        <div class="app-window">
+          <div class="window-header">
+            <div class="row">
+              <span class="role-header-pill">${label}</span>
+              <span class="small muted">${subtitle}</span>
+            </div>
+            <div class="avatar-circle">${initials}</div>
+          </div>
+          <div class="window-body">
+            <aside class="sidebar">
+              ${navs.map(([k, lbl]) => `
+                <button class="nav-item ${activeKey === k ? 'active' : ''}" onclick="${onNavCode(k)}">${lbl}</button>
+              `).join('')}
+            </aside>
+            <section class="workspace">${bodyHtml}</section>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      renderTopNav();
+      const app = document.getElementById('app');
+      if (state.role === 'overview') app.innerHTML = renderOverview();
+      else if (state.role === 'driver') app.innerHTML = renderDriver();
+      else if (state.role === 'customer') app.innerHTML = renderCustomer();
+      else if (state.role === 'restaurant') app.innerHTML = renderRestaurant();
+      else if (state.role === 'admin') app.innerHTML = renderAdmin();
+      else app.innerHTML = renderAuth();
+    }
+
+    render();
+  </script>
+</body>
+</html>

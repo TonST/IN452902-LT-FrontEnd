@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roadmap IN4211 — FoodCaoLanh (.NET 10 Clean Architecture)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 20px 24px 28px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .eyebrow-bar {
+      width: 24px;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0f7a4d, #2563eb);
+    }
+    h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .stat-pill {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 14px;
+      text-align: center;
+      min-width: 78px;
+    }
+    .stat-pill strong { display: block; font-size: 17px; color: #0f7a4d; }
+    .stat-pill span { font-size: 11px; color: #64748b; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(210px, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    .col { display: flex; flex-direction: column; gap: 12px; }
+    .banner {
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      clip-path: polygon(0 0, 93% 0, 100% 50%, 93% 100%, 0 100%);
+    }
+    .banner small { display: block; font-size: 10px; opacity: 0.85; font-weight: 700; letter-spacing: 0.05em; }
+    .banner strong { font-size: 14px; font-weight: 800; }
+    .b-blue { background: #2563eb; }
+    .b-purple { background: #6d28d9; }
+    .b-teal { background: #0f766e; }
+    .b-orange { background: #d97706; }
+    .b-green { background: #0f7a4d; }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 13px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card-final {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+    }
+    .tag.done {
+      border-color: #86efac;
+      background: #f0fdf4;
+      color: #166534;
+    }
+    .tag.done::before { content: "✓ "; font-weight: 800; }
+    .footer {
+      margin-top: 16px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: #334155;
+    }
+    @media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div>
+      <div class="eyebrow"><span class="eyebrow-bar"></span>TRƯỜNG ĐẠI HỌC ĐỒNG THÁP · IN4211 · ĐỐI CHIẾU ĐỒ ÁN FOODCAOLANH</div>
+      <h1>Roadmap Phát triển phần mềm hướng đối tượng — FoodCaoLanh</h1>
+    </div>
+    <div class="stats">
+      <div class="stat-pill"><strong>12/12</strong><span>chủ đề đạt</span></div>
+      <div class="stat-pill"><strong>.NET 10</strong><span>4 lớp Clean</span></div>
+      <div class="stat-pill"><strong>Argon2id</strong><span>JWT + QR ký số</span></div>
+      <div class="stat-pill"><strong>xUnit+Moq</strong><span>CI/CD Ready</span></div>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- Giai đoạn 1 -->
+    <section class="col">
+      <div class="banner b-blue"><small>GIAI ĐOẠN 1</small><strong>NỀN TẢNG</strong></div>
+      <div class="card">
+        <div class="card-title"><span class="num" style="background:#2563eb">1</span>Nền tảng OOP và C#</div>
+        <div class="tags">
+          <span class="tag done">Class &amp; Object</span>
+          <span class="tag done">Encapsulation</span>
+          <span class="tag done">BaseEntity Inheritance</span>
+          <span class="tag done">Polymorphism</span>
+          <span class="tag done">Abstraction &amp; Interface</span>
+          <span class="tag done">Composition &gt; Inheritance</span>
+          <span class="tag done">.NET 10 SDK</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="num" style="background:#2563eb">2</span>Phân tích và mô hình hoá</div>
+        <div class="tags">
+          <span class="tag done">Domain FoodCaoLanh</span>
+          <span class="tag done">Class Diagram</span>
+          <span class="tag done">18 bảng CSDL</span>
+          <span class="tag done">GeoCoordinate VO</span>
+          <span class="tag done">Money / Phone / OrderCode VO</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="num" style="background:#2563eb">3</span>Git và GitHub</div>
+        <div class="tags">
+          <span class="tag done">.gitignore .NET 10</span>
+          <span class="tag done">Conventional Commits</span>
+          <span class="tag done">PR Template</span>
+          <span class="tag done">CONTRIBUTING.md</span>
+          <span class="tag done">Commit History</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Giai đoạn 2 -->
+    <section class="col">
+      <div class="banner b-purple"><small>GIAI ĐOẠN 2</small><strong>THIẾT KẾ</strong></div>
+      <div class="card">
+        <div class="card-title"><span class="num" style="background:#6d28d9">4</span>Nguyên lý SOLID</div>
+        <div class="tags">
+          <span class="tag done">S · Tách Service/Controller</span>
+          <span class="tag done">O · Strategy mở rộng</span>
+          <span class="tag done">L · Thay thế hợp đồng</span>
+          <span class="tag done">I · Chia nhỏ Interface</span>
+          <span class="tag done">D · DI &amp; Abstraction</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="num" style="background:#6d28d9">5</span>Design Patterns</div>
+        <div class="tags">
+          <span class="tag done">Factory (Discount &amp; Payment)</span>
+          <span class="tag done">Decorator (LoggingOrderService)</span>
+          <span class="tag done">Strategy (Discount/Ship/Pay)</span>
+          <span class="tag done">Observer (OrderDomainEvent)</span>
+          <span class="tag done">Builder (OrderBuilder)</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="num" style="background:#6d28d9">6</span>Kiến trúc phần mềm</div>
+        <div class="tags">
+          <span class="tag done">Clean Architecture 4 lớp</span>
+          <span class="tag done">FoodCaoLanh.Domain</span>
+          <span class="tag done">FoodCaoLanh.Application</span>
+          <span class="tag done">FoodCaoLanh.Infrastructure</span>
+          <span class="tag done">FoodCaoLanh.Api + DI</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Giai đoạn 3 -->
+    <section class="col">
+      <div class="banner b-teal"><small>GIAI ĐOẠN 3</small><strong>XÂY DỰNG</strong></div>
+      <div class="card">
+        <div class="card-title"><span class="num" style="background:#0f766e">7</span>REST API ASP.NET Core</div>
+        <div class="tags">
+          <span class="tag done">8 Controllers ([ApiController])</span>
+          <span class="tag done">Swagger / OpenAPI + XML</span>
+          <span class="tag done">DTO &amp; Validation</span>
+          <span class="tag done">PagedResult Phân trang</span>
+          <span class="tag done">ProblemDetails (RFC 9457)</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="num" style="background:#0f766e">8</span>Truy cập dữ liệu</div>
+        <div class="tags">
+          <span class="tag done">EF Core 10</span>
+          <span class="tag done">Migration InitialCreate</span>
+          <span class="tag done">PostgreSQL 16 + SQLite</span>
+          <span class="tag done">Repository &amp; Unit of Work</span>
+          <span class="tag done">async / await</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="num" style="background:#0f766e">9</span>Bảo mật và xác thực</div>
+        <div class="tags">
+          <span class="tag done">JWT Access + Refresh Rotation</span>
+          <span class="tag done">Argon2id Password Hasher</span>
+          <span class="tag done">RBAC 4 vai trò + Revocation</span>
+          <span class="tag done">OWASP Headers + Rate Limit</span>
+          <span class="tag done">QR Bàn giao HMAC-SHA256</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Giai đoạn 4 -->
+    <section class="col">
+      <div class="banner b-orange"><small>GIAI ĐOẠN 4</small><strong>CHẤT LƯỢNG</strong></div>
+      <div class="card">
+        <div class="card-title"><span class="num" style="background:#d97706">10</span>Kiểm thử tự động</div>
+        <div class="tags">
+          <span class="tag done">xUnit (Arrange-Act-Assert)</span>
+          <span class="tag done">Moq (Observer &amp; Decorator)</span>
+          <span class="tag done">Unit Test lớp Domain</span>
+          <span class="tag done">Integration Test Web API</span>
+          <span class="tag done">Coverlet Coverage Report</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="num" style="background:#d97706">11</span>Đóng gói và triển khai</div>
+        <div class="tags">
+          <span class="tag done">Dockerfile Multi-stage .NET 10</span>
+          <span class="tag done">docker-compose (PG16+API+Web)</span>
+          <span class="tag done">GitHub Actions CI</span>
+          <span class="tag done">Serilog Structured Logging</span>
+          <span class="tag done">Non-root Container + Healthcheck</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Đích đến -->
+    <section class="col">
+      <div class="banner b-green"><small>KẾT QUẢ</small><strong>ĐÍCH ĐẾN</strong></div>
+      <div class="card card-final" style="min-height: 410px">
+        <div class="card-title"><span class="num" style="background:#0f7a4d">12</span>Bài tập lớn: FoodCaoLanh</div>
+        <div class="tags">
+          <span class="tag done">Ứng dụng hoàn chỉnh 4 vai trò</span>
+          <span class="tag done">Tài xế Cao Lãnh + Google Maps</span>
+          <span class="tag done">Báo cáo kỹ thuật IN4211</span>
+          <span class="tag done">Bản Demo HTML độc lập</span>
+          <span class="tag done">Commit History chuẩn</span>
+        </div>
+        <p style="font-size:12px;color:#065f46;margin-top:14px;line-height:1.55">
+          Toàn bộ 4 tầng Clean Architecture (.NET 10), các Design Patterns cốt lõi, bảo mật Argon2id + JWT Refresh Token + QR ký số HMAC-SHA256 và bộ kiểm thử tự động xUnit/Moq đã tích hợp đồng bộ với giao diện React 18.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div><strong>Dự án xuyên suốt: FoodCaoLanh</strong> · Hệ thống đặt &amp; giao đồ ăn địa phương TP. Cao Lãnh, Đồng Tháp — nâng cấp đạt chuẩn toàn bộ 12 chủ đề Roadmap IN4211.</div>
+    <div><strong>Trạng thái:</strong> ✅ Hoàn thiện 12/12 chủ đề</div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,102 @@
+:root {
+  /* Core Surfaces & Ink */
+  --bg: #eef2f0;
+  --surface: #ffffff;
+  --surface-soft: #f4f7f5;
+  --surface-subtle: #fbfdfc;
+  --surface-workspace: #f9fbfa;
+  --surface-driver: #f6faf8;
+  --surface-mint: #f2fbf6;
+  --surface-mint-hover: #e3f6ec;
+  --surface-pin: #edf9f2;
+  --surface-pin-confirmed: #f0fdf4;
+  --surface-pin-locked: #fef2f2;
+  --ink: #17231e;
+  --ink-soft: #3a4a44;
+  --ink-dark-badge: #23302b;
+  --ink-toast-err: #2c1414;
+  --muted: #5a6b65;
+
+  /* Borders */
+  --border: #e3eae6;
+  --border-soft: #eef3f0;
+  --border-mint: #d5e8de;
+  --border-mint-strong: #8bd4b0;
+  --border-pin-confirmed: #86efac;
+  --border-pin-locked: #fecaca;
+  --border-danger: #f3c1c1;
+  --border-warn: #f4deb8;
+
+  /* Brand & Semantic Accents */
+  --brand: #0f7a4d;
+  --brand-mid: #179b64;
+  --brand-hover: #0b613d;
+  --brand-deep: #095636;
+  --brand-soft: #e6f6ee;
+  --brand-driver: #12915c;
+  --brand-driver-bright: #1ba86c;
+  --brand-hero-end: #34b87d;
+  --driver-offline-start: #53645d;
+  --driver-offline-end: #6d7f78;
+  --accent: #f06529;
+  --accent-hover: #d85119;
+  --accent-soft: #fff0e8;
+  --blue: #2563eb;
+  --blue-soft: #eaf1ff;
+  --purple: #7c3aed;
+  --purple-soft: #f2ebff;
+  --warn: #b4690e;
+  --warn-ink: #92400e;
+  --warn-soft: #fef5e7;
+  --danger: #d93025;
+  --danger-soft: #fdecec;
+  --star: #d97706;
+  --success-dot: #16a34a;
+  --danger-dot: #ef4444;
+  --warn-dot: #f59e0b;
+  --offline-dot: #9ca3af;
+  --switch-off: #d6ddd9;
+  --chevron: #8b9993;
+  --chart-grid: #e6eeea;
+  --chart-axis: #5e7069;
+  --bar-track: #ebf1ee;
+  --map-bg: #e9f2ee;
+  --map-grad-mid: #d4eee0;
+  --handle-bar: #b8d8c7;
+
+  /* Device Frame Hardware Tokens (iPhone Bezel) */
+  --hw-bezel-1: #3a3d42;
+  --hw-bezel-2: #191a1d;
+  --hw-bezel-3: #111214;
+  --hw-bezel-4: #2b2d31;
+  --hw-bezel-5: #16171a;
+  --hw-rim-dark: #121316;
+  --hw-rim-light: #45484f;
+  --hw-btn-top: #4b4e55;
+  --hw-btn-mid: #24262a;
+  --hw-btn-bot: #3b3e44;
+  --hw-black: #000000;
+  --hw-lens-1: #2d4c7c;
+  --hw-lens-2: #111b2e;
+  --hw-lens-3: #05070c;
+  --hw-lens-4: #1d2638;
+
+  /* Typography Scale (6-step) */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 26px;
+
+  /* Radius & Elevation Scale (3-tier) */
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow-sm: 0 2px 8px rgba(15, 42, 30, 0.08);
+  --shadow-md: 0 10px 26px rgba(15, 42, 30, 0.14);
+  --shadow-lg: 0 20px 44px rgba(15, 42, 30, 0.20);
+  --shadow-card: var(--shadow-sm);
+
+  --sans: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, monospace;
+}

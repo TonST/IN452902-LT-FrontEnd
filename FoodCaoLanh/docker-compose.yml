@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-foodcaolanh}
+      POSTGRES_USER: ${POSTGRES_USER:-foodcaolanh}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-FoodCL_Pg_2026!}
+    volumes:
+      - foodcaolanh-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-foodcaolanh} -d ${POSTGRES_DB:-foodcaolanh}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__Default: Host=db;Port=5432;Database=${POSTGRES_DB:-foodcaolanh};Username=${POSTGRES_USER:-foodcaolanh};Password=${POSTGRES_PASSWORD:-FoodCL_Pg_2026!}
+      Jwt__Key: ${JWT_KEY:-FoodCaoLanh_Production_Secret_Key_AtLeast32Chars!}
+      Jwt__QrSigningKey: ${QR_SIGNING_KEY:-FoodCaoLanh_QR_HMAC_Secret_Key_2026_Min32Chars!}
+      Jwt__Issuer: FoodCaoLanh
+      Jwt__Audience: FoodCaoLanh.Clients
+      Jwt__AccessTokenMinutes: "60"
+      Jwt__RefreshTokenDays: "7"
+    ports:
+      - "5200:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "5173:80"
+
+volumes:
+  foodcaolanh-pgdata:

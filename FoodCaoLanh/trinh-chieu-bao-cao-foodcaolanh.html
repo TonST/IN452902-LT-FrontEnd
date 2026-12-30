@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trình chiếu Báo cáo ĐT18 — FoodCaoLanh (IN4211)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand: #0f7a4d;
+      --brand-mid: #179b64;
+      --brand-soft: #e6f6ee;
+      --accent: #e85d22;
+      --accent-soft: #fff1ea;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --bg-outer: #dce6e1;
+      --surface: #ffffff;
+      --surface-soft: #f5faf7;
+      --ink: #12201a;
+      --muted: #4b5d56;
+      --border: #d5e3dc;
+      --sans: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+      --mono: "JetBrains Mono", Consolas, monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-outer);
+      color: var(--ink);
+      font-family: var(--sans);
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--brand), #22c55e);
+      transition: width 0.28s ease;
+      z-index: 120;
+    }
+
+    /* 16:9 Stage centered cleanly */
+    .stage-wrap {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 18px 18px 66px;
+    }
+
+    .slide-deck {
+      position: relative;
+      width: min(calc((100vh - 84px) * 16 / 9), calc(100vw - 36px));
+      height: min(calc(100vh - 84px), calc((100vw - 36px) * 9 / 16));
+      background: var(--surface);
+      border-radius: 18px;
+      box-shadow: 0 20px 56px rgba(12, 42, 28, 0.16);
+      border: 1px solid #c9dbd2;
+      overflow: hidden;
+    }
+
+    /* Fixed 1280x720 coordinate system scaled cleanly via JS for razor-sharp >=20px typography */
+    .slide-scaler {
+      width: 1280px;
+      height: 720px;
+      transform-origin: top left;
+      position: relative;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      background: linear-gradient(180deg, #ffffff 0%, #f7fbf9 100%);
+      padding: 46px 58px 42px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    /* Slide Header */
+    .s-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--brand-soft);
+      flex-shrink: 0;
+    }
+    .s-eyebrow {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--brand);
+      margin-bottom: 4px;
+    }
+    .s-title {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+    .s-badge {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid #b9e4cf;
+      white-space: nowrap;
+    }
+
+    .s-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    /* Footer inside slide */
+    .s-foot {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    /* Reusable layout blocks (>= 20px readable body text!) */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; align-items: stretch; }
+    .split-60-40 { display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 28px; align-items: center; }
+
+    .card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 4px 16px rgba(15, 42, 30, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card.accent-green { border-top: 5px solid var(--brand); }
+    .card.accent-blue { border-top: 5px solid var(--blue); }
+    .card.accent-purple { border-top: 5px solid var(--purple); }
+    .card.accent-orange { border-top: 5px solid var(--accent); }
+
+    .card h3 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .card p, .card li {
+      font-size: 20px;
+      line-height: 1.42;
+      color: #24362e;
+    }
+    .big-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .big-list li {
+      font-size: 21px;
+      line-height: 1.4;
+      padding-left: 30px;
+      position: relative;
+      color: var(--ink);
+    }
+    .big-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--brand);
+      font-weight: 800;
+    }
+    .mono { font-family: var(--mono); }
+    .pill-tag {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    /* Clean Tables for Slides */
+    table.s-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      font-size: 19px;
+    }
+    table.s-table th {
+      background: var(--brand);
+      color: #ffffff;
+      padding: 13px 16px;
+      text-align: left;
+      font-weight: 700;
+    }
+    table.s-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    table.s-table tr:nth-child(even) td { background: var(--surface-soft); }
+
+    /* Cover Slide (Slide 1) */
+    .cover-slide {
+      background:
+        radial-gradient(circle at 92% 14%, rgba(23, 155, 100, 0.14), transparent 36%),
+        radial-gradient(circle at 8% 88%, rgba(29, 78, 216, 0.08), transparent 34%),
+        #ffffff;
+      justify-content: space-between;
+    }
+    .cover-hero {
+      margin: auto 0;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .cover-title {
+      font-size: 52px;
+      font-weight: 800;
+      line-height: 1.12;
+      color: var(--brand);
+      letter-spacing: -0.025em;
+      margin: 12px 0 16px;
+    }
+    .cover-sub {
+      font-size: 23px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 26px;
+    }
+    .team-card {
+      background: var(--surface-soft);
+      border: 1.5px solid #bfe3d1;
+      border-radius: 18px;
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .team-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #c7ded2;
+    }
+    .team-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    /* Clean Arch Layers (Slide 5) */
+    .arch-stack { display: flex; flex-direction: column; gap: 14px; }
+    .arch-layer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px;
+      border-radius: 14px;
+      border: 2px solid;
+      gap: 20px;
+    }
+    .arch-layer strong { font-size: 22px; display: block; }
+    .arch-layer span { font-size: 19px; color: #24362e; }
+
+    /* Driver Phone Mockup (Slide 9) */
+    .phone-mock {
+      width: 340px;
+      height: 515px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 28px;
+      border: 3px solid #163326;
+      box-shadow: 0 18px 40px rgba(15, 74, 48, 0.18);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .pm-head {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e5eeea;
+    }
+    .pm-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      border-bottom: 1px solid #e5eeea;
+    }
+    .pm-map {
+      flex: 1;
+      background: linear-gradient(135deg, #e7f6ee 0%, #d3ede0 50%, #e9f5ef 100%);
+      position: relative;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .pm-road {
+      position: absolute;
+      background: rgba(59, 130, 246, 0.35);
+      border-radius: 4px;
+    }
+    .pm-btn {
+      margin: 10px 12px 12px;
+      height: 46px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #12915c, #1db072);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .pm-knob {
+      position: absolute;
+      left: 4px; top: 4px; bottom: 4px;
+      width: 38px;
+      border-radius: 5px;
+      background: #fff;
+      color: #12915c;
+      font-size: 22px;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Coverage Bar Chart (Pure CSS/SVG — works 100% offline!) */
+    .cov-bars { display: flex; flex-direction: column; gap: 16px; }
+    .cov-row { display: grid; grid-template-columns: 230px 1fr 82px; align-items: center; gap: 14px; font-size: 20px; }
+    .cov-track { height: 28px; background: #e8f1ec; border-radius: 999px; overflow: hidden; position: relative; }
+    .cov-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0f7a4d, #22b573); }
+    .cov-target { position: absolute; left: 70%; top: 0; bottom: 0; width: 2px; background: #dc2626; }
+
+    /* Bottom Floating Presenter Toolbar */
+    .toolbar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #c9dbd2;
+      box-shadow: 0 8px 26px rgba(15, 42, 30, 0.14);
+      border-radius: 999px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      z-index: 100;
+    }
+    .tb-btn {
+      border: 1px solid #d5e3dc;
+      background: #f5faf7;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tb-btn:hover { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .tb-counter { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--brand); min-width: 66px; text-align: center; }
+
+    /* Grid Overview Modal (press G) */
+    .grid-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 32, 26, 0.72);
+      z-index: 200;
+      display: none;
+      padding: 36px;
+      overflow-y: auto;
+    }
+    .grid-modal.open { display: block; }
+    .grid-modal-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .thumb-item {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      background: var(--surface-soft);
+      text-align: left;
+      font: inherit;
+    }
+    .thumb-item:hover, .thumb-item.active { border-color: var(--brand); background: var(--brand-soft); }
+
+    /* Presenter Notes Drawer (press N) */
+    .notes-drawer {
+      position: fixed;
+      right: 18px;
+      bottom: 68px;
+      width: 420px;
+      max-width: calc(100vw - 36px);
+      background: #ffffff;
+      border: 2px solid var(--brand);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 14px 36px rgba(15, 42, 30, 0.22);
+      z-index: 150;
+      display: none;
+    }
+    .notes-drawer.open { display: block; }
+
+    /* Clean PDF Print Mode */
+    @media print {
+      @page { size: landscape; margin: 0; }
+      body { background: #fff; overflow: visible; }
+      .progress-bar, .toolbar, .grid-modal, .notes-drawer { display: none !important; }
+      .stage-wrap { display: block; padding: 0; width: auto; height: auto; }
+      .slide-deck { width: auto; height: auto; border: none; box-shadow: none; overflow: visible; }
+      .slide-scaler { transform: none !important; width: auto; height: auto; }
+      .slide {
+        position: relative !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        page-break-after: always;
+        width: 100%;
+        height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <div class="stage-wrap">
+    <div class="slide-deck" id="slideDeck">
+      <div class="slide-scaler" id="slideScaler">
+
+        <!-- ==================== SLIDE 1: TRANG BÌA ==================== -->
+        <section class="slide cover-slide active" data-title="Trang bìa & Thông tin nhóm" data-note="Chào ThS. Nguyễn Tuấn Kiệt và các bạn. Hôm nay nhóm gồm Bùi Trung Tín, Thái Văn Toàn và Võ Văn Toàn xin trình bày đồ án ĐT18 – FoodCaoLanh trên nền tảng .NET 10 Clean Architecture.">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:17px;font-weight:800;color:var(--brand);letter-spacing:0.04em">TRƯỜNG ĐẠI HỌC ĐỒNG THÁP · KHOA CÔNG NGHỆ VÀ KỸ THUẬT</div>
+              <div style="font-size:16px;color:var(--muted);margin-top:2px">Học phần: Phát triển phần mềm hướng đối tượng (IN4211) — Học kỳ 1, 2026–2027</div>
+            </div>
+            <span class="s-badge">ĐT18 · FoodHub</span>
+          </div>
+
+          <div class="cover-hero">
+            <div>
+              <span class="pill-tag">BÁO CÁO BÀI TẬP LỚN · 12/12 CHỦ ĐỀ ROADMAP</span>
+              <h1 class="cover-title">FoodCaoLanh<br/>Hệ thống Đặt &amp; Giao Đồ Ăn</h1>
+              <p class="cover-sub">
+                Clean Architecture 4 lớp (.NET 10) · SOLID &amp; 6 Design Patterns<br/>
+                Argon2id – JWT Refresh – QR Ký Số · React 18 &amp; Google Maps
+              </p>
+              <div style="font-size:20px;color:var(--ink);font-weight:600">
+                Giảng viên hướng dẫn: <strong style="color:var(--brand)">ThS. Nguyễn Tuấn Kiệt</strong>
+              </div>
+            </div>
+
+            <div class="team-card">
+              <div style="font-size:17px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:0.05em">Thành viên thực hiện (3 SV)</div>
+              <div class="team-row"><strong>1. Bùi Trung Tín <span style="font-size:15px;color:var(--brand)">(Trưởng nhóm)</span></strong><span class="mono">0024416184</span></div>
+              <div class="team-row"><strong>2. Thái Văn Toàn</strong><span class="mono">0024419416</span></div>
+              <div class="team-row"><strong>3. Võ Văn Toàn</strong><span class="mono">0024417563</span></div>
+              <div style="font-size:15px;color:var(--muted);padding-top:4px">📍 TP. Cao Lãnh, Đồng Tháp — Tháng 12/2026</div>
+            </div>
+          </div>
+
+          <div class="s-foot">
+            <span>Phím tắt: ← → chuyển slide • F toàn màn hình • G lưới slide • N ghi chú thuyết trình</span>
+            <span>Slide 1 / 13</span>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 2: BÀI TOÁN & 4 VAI TRÒ ==================== -->
+        <section class="slide" data-title="Bài toán & 4 Vai trò người dùng" data-note="Giải quyết nhu cầu đặt và giao đồ ăn tại TP. Cao Lãnh với 4 vai trò rõ ràng và 3 chức năng mở rộng chuyên sâu do từng thành viên phụ trách.">
+          <div class="s-top">
+            <div>
+              <div class="s-eyebrow">01 · Tổng quan đề tài</div>
+              <h2 class="s-title">Bài toán FoodCaoLanh &amp; 4 Vai trò người dùng</h2>
+            </div>
+            <span class="s-badge">TP. Cao Lãnh · 6 quán · 42 món</span>
+          </div>
+          <div class="s-body">
+            <div class="grid-4" style="margin-bottom:22px">
+              <div class="card accent-blue">
+                <h3>👤 Khách hàng</h3>
+                <p>Tìm quán Cao Lãnh, giỏ 1 quán, áp mã giảm giá, trả COD/Ví, theo dõi 10 trạng thái &amp; đánh giá.</p>
+              </div>
+              <div class="card accent-orange">
+                <h3>🏪 Chủ quán</h3>
+                <p>CRUD thực đơn, bật/tắt hết món, xác nhận/từ chối đơn, tạo QR bàn giao &amp; xem doanh thu.</p>
+              </div>
+              <div class="card accent-green">
+                <h3>🛵 Tài xế Cao Lãnh</h3>
+                <p>Bản đồ Google Maps, nhận đơn Free-Pick chống trùng, quét QR, xác nhận thu COD.</p>
+              </div>
+              <div class="card accent-purple">
+                <h3>🛡️ Quản trị viên</h3>
+                <p>Duyệt quán &amp; tài xế, khoá tài khoản, cấu hình coupon, phí ship km &amp; nhật ký đơn.</p>
+              </div>
+            </div>
+            <div class="card" style="background:var(--brand-soft);border-color:#a7dfc4;padding:18px 24px">
+              <div style="font-size:21px;font-weight:700;color:var(--brand)">
+                3 Chức năng mở rộng: ① QR bàn giao ký số HMAC-SHA256 · ② Ví nội bộ &amp; hoàn tiền tự động · ③ Mã giảm giá &amp; phí ship Haversine động
+              </div>
+            </div>
+          </div>
+          <div class="s-foot"><span>FoodCaoLanh — IN4211</span><span>Slide 2 / 13</span></div>
+        </section>
+
+        <!-- ==================== SLIDE 3: QUY TẮC NGHIỆP VỤ ==================== -->
+        <section class="slide" data-title="Quy tắc nghiệp vụ cốt lõi (QT01–QT08)" data-note="Tất cả quy tắc bất biến đều được đóng gói trong tầng Domain hoặc SQL nguyên tử, trả mã lỗi HTTP chuẩn RFC 9457 (409/422/403).">
+          <div class="s-top">
+            <div>
+              <div class="s-eyebrow">02 · Luật nghiệp vụ bất biến</div>
+              <h2 class="s-title">6 Quy tắc nghiệp vụ trọng tâm (Domain Rules)</h2>
+            </div>
+            <span class="s-badge">QT01 → QT08</span>
+          </div>
+          <div class="s-body">
+            <div class="grid-3">
+              <div class="card accent-green">
+                <h3>QT01 · Giỏ hàng 1 quán</h3>
+                <p>Mỗi đơn hàng chỉ gồm món của duy nhất 1 quán đang mở cửa → vi phạm trả <strong>422</strong>.</p>
+              </div>
+              <div class="card accent-blue">
+                <h3>QT02–03 · Vòng đời đơn</h3>
+                <p>Chuyển đúng tuần tự 10 trạng thái; khách chỉ huỷ khi <strong>Pending / Confirmed</strong>.</p>
+              </div>
+              <div class="card accent-orange">
+                <h3>QT04 · Chống trùng tài xế</h3>
+                <p>2 tài xế nhận cùng 1 đơn song song: đúng 1 người <strong>200 OK</strong>, người kia <strong>409 Conflict</strong>.</p>
+              </div>
+              <div class="card accent-purple">
+                <h3>QT05 · Bắt buộc thu COD</h3>
+                <p>Đơn COD không thể chốt <em>Delivered</em> nếu chưa xác nhận <code>codCollected = true</code>.</p>
+              </div>
+              <div class="card accent-green">
+                <h3>QT06–07 · Đánh giá &amp; Duyệt</h3>
+                <p>Đánh giá 1 lần/đơn đã giao (trùng → <strong>409</strong>); Quán/Tài xế chờ duyệt bị chặn đăng nhập (<strong>403</strong>).</p>
+              </div>
+              <div class="card accent-blue">
+                <h3>QT08 · QR ký số HMAC</h3>
+                <p>QR bàn giao phải đúng chữ ký <strong>HMAC-SHA256</strong>, khớp mã đơn và còn thời hạn.</p>
+              </div>
+            </div>
+          </div>
+          <div class="s-foot"><span>FoodCaoLanh — IN4211</span><span>Slide 3 / 13</span></div>
+        </section>
+
+        <!-- ==================== SLIDE 4: SƠ ĐỒ LỚP DOMAIN ==================== -->
+        <section class="slide" data-title="Sơ đồ lớp tầng Domain (OOP & Value Objects)" data-note="Tầng Domain không phụ thuộc bất kỳ gói ngoài nào: kết hợp BaseEntity, 4 Value Objects bất biến và các Entity giàu hành vi đóng gói trực tiếp quy tắc.">
+          <div class="s-top">
+            <div>
+              <div class="s-eyebrow">03 · Mô hình hoá hướng đối tượng</div>
+              <h2 class="s-title">Sơ đồ lớp tầng Domain — Entities &amp; Value Objects</h2>
+            </div>
+            <span class="s-badge">Zero Dependencies</span>
+          </div>
+          <div class="s-body">
+            <svg viewBox="0 0 1160 485" style="width:100%;height:100%">
+              <defs>
+                <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+                  <path d="M0,1 L9,5 L0,9 z" fill="#475569"/>
+                </marker>
+              </defs>
+              <!-- Row 1 -->
+              <rect x="10" y="10" width="350" height="145" rx="14" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+              <rect x="10" y="10" width="350" height="38" rx="12" fill="#475569"/>
+              <text x="185" y="35" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">BaseEntity &amp; Abstractions</text>
+              <text x="26" y="74" font-size="15.5" fill="#12201a">+ Id: Guid (abstract BaseEntity)</text>
+              <text x="26" y="102" font-size="15.5" fill="#12201a">«interface» IAuditableEntity</text>
+              <text x="26" y="130" font-size="15.5" fill="#12201a">+ DomainException(Status, Code)</text>
+
+              <rect x="395" y="10" width="385" height="145" rx="14" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+              <rect x="395" y="10" width="385" height="38" rx="12" fill="#6d28d9"/>
+              <text x="587" y="35" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">4 Value Objects (Immutable)</text>
+              <text x="412" y="74" font-size="15.5" fill="#12201a">• GeoCoordinate (Haversine Km, ETA)</text>
+              <text x="412" y="102" font-size="15.5" fill="#12201a">• Money (Amount ≥ 0, VND, Add/Sub)</text>
+              <text x="412" y="130" font-size="15.5" fill="#12201a">• PhoneNumber (VN) · OrderCode</text>
+
+              <rect x="815" y="10" width="335" height="145" rx="14" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+              <rect x="815" y="10" width="335" height="38" rx="12" fill="#1d4ed8"/>
+              <text x="982" y="35" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">Domain Patterns (OCP)</text>
+              <text x="832" y="74" font-size="15.5" fill="#12201a">• IDiscountStrategy &amp; Factory</text>
+              <text x="832" y="102" font-size="15.5" fill="#12201a">• IShippingFeeStrategy (TieredKm)</text>
+              <text x="832" y="130" font-size="15.5" fill="#12201a">• OrderBuilder (Fluent Aggregate)</text>
+
+              <!-- Row 2 -->
+              <rect x="10" y="210" width="350" height="260" rx="14" fill="#e6f6ee" stroke="#0f7a4d" stroke-width="2"/>
+              <rect x="10" y="210" width="350" height="38" rx="12" fill="#0f7a4d"/>
+              <text x="185" y="235" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">User · Driver · Restaurant</text>
+              <text x="26" y="276" font-size="15.5" fill="#12201a">User: EnsureCanLogin(), ChangeStatus()</text>
+              <text x="26" y="308" font-size="15.5" fill="#12201a">Driver: SetAvailability(bool)</text>
+              <text x="26" y="340" font-size="15.5" fill="#12201a">Driver: UpdateLocation(GeoCoord)</text>
+              <text x="26" y="372" font-size="15.5" fill="#12201a">Restaurant: EnsureAcceptingOrders()</text>
+              <text x="26" y="404" font-size="15.5" fill="#12201a">RefreshToken: TokenHash, Revoke()</text>
+              <text x="26" y="436" font-size="15.5" fill="#12201a">RevokedToken: Jti, ExpiresAtUtc</text>
+
+              <rect x="395" y="210" width="385" height="260" rx="14" fill="#ffffff" stroke="#0f7a4d" stroke-width="3"/>
+              <rect x="395" y="210" width="385" height="38" rx="12" fill="#0f7a4d"/>
+              <text x="587" y="235" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">Order (Aggregate Root)</text>
+              <text x="412" y="276" font-size="15.5" fill="#12201a">+ Code, Status, Total, CodCollected</text>
+              <text x="412" y="308" font-size="15.5" fill="#12201a">+ Items, StatusLogs, Review</text>
+              <text x="412" y="340" font-size="15.5" fill="#0f7a4d" font-weight="700">+ TransitionByRestaurant(owner, to)</text>
+              <text x="412" y="372" font-size="15.5" fill="#0f7a4d" font-weight="700">+ TransitionByDriver(drv, to, cod)</text>
+              <text x="412" y="404" font-size="15.5" fill="#0f7a4d" font-weight="700">+ CancelByCustomer() / CancelByDriver()</text>
+              <text x="412" y="436" font-size="15.5" fill="#0f7a4d" font-weight="700">+ AddReview(restRate, drvRate, text)</text>
+
+              <rect x="815" y="210" width="335" height="260" rx="14" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+              <rect x="815" y="210" width="335" height="38" rx="12" fill="#b45309"/>
+              <text x="982" y="235" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">Wallet · Coupon · Shipping</text>
+              <text x="832" y="276" font-size="15.5" fill="#12201a">Wallet: TopUp(amount)</text>
+              <text x="832" y="308" font-size="15.5" fill="#12201a">Wallet: PayForOrder(id, total)</text>
+              <text x="832" y="340" font-size="15.5" fill="#12201a">Wallet: RefundOrder(id, reason)</text>
+              <text x="832" y="372" font-size="15.5" fill="#12201a">Coupon: EnsureApplicable(subtotal)</text>
+              <text x="832" y="404" font-size="15.5" fill="#12201a">Coupon: Consume()</text>
+              <text x="832" y="436" font-size="15.5" fill="#12201a">ShippingRule: MinKm, MaxKm, Fee</text>
+
+              <!-- Arrows -->
+              <line x1="185" y1="208" x2="185" y2="160" stroke="#475569" stroke-width="2.2" marker-end="url(#arr)"/>
+              <line x1="587" y1="208" x2="587" y2="160" stroke="#475569" stroke-width="2.2" marker-end="url(#arr)"/>
+              <line x1="982" y1="208" x2="982" y2="160" stroke="#475569" stroke-width="2.2" marker-end="url(#arr)"/>
+              <line x1="362" y1="340" x2="391" y2="340" stroke="#475569" stroke-width="2.2" marker-end="url(#arr)"/>
+              <line x1="782" y1="340" x2="811" y2="340" stroke="#475569" stroke-width="2.2" marker-end="url(#arr)"/>
+            </svg>
+          </div>
+          <div class="s-foot"><span>FoodCaoLanh.Domain (.NET 10)</span><span>Slide 4 / 13</span></div>
+        </section>
+
+        <!-- ==================== SLIDE 5: CLEAN ARCHITECTURE 4 LỚP ==================== -->
+        <section class="slide" data-title="Kiến trúc Clean Architecture 4 tầng" data-note="Kiến trúc 4 tầng giúp cô lập hoàn toàn nghiệp vụ khỏi CSDL và Framework; dễ dàng chuyển đổi SQLite ↔ PostgreSQL 16 mà không sửa 1 dòng nghiệp vụ.">
+          <div class="s-top">
+            <div>
+              <div class="s-eyebrow">04 · Kiến trúc phần mềm</div>
+              <h2 class="s-title">Clean Architecture 4 tầng &amp; Dependency Rule (.NET 10)</h2>
+            </div>
+            <span class="s-badge">FoodCaoLanh.slnx</span>
+          </div>
+          <div class="s-body">
+            <div class="arch-stack">
+              <div class="arch-layer" style="background:var(--blue-soft);border-color:var(--blue)">
+                <div>
+                  <strong style="color:var(--blue)">④ FoodCaoLanh.Api (Presentation)</strong>
+                  <span>8 Controllers · ProblemDetails (RFC 9457) · Swagger XML · Rate Limiting · Serilog</span>
+                </div>
+                <span class="pill-tag" style="background:#fff;color:var(--blue)">HTTP / JSON</span>
+              </div>
+              <div class="arch-layer" style="background:var(--accent-soft);border-color:var(--accent)">
+                <div>
+                  <strong style="color:var(--accent)">③ FoodCaoLanh.Infrastructure (Persistence &amp; Security)</strong>
+                  <span>EF Core 10 (PostgreSQL 16 / SQLite) · Migrations · Repos &amp; UoW · Argon2id · JWT · QR HMAC</span>
+                </div>
+                <span class="pill-tag" style="background:#fff;color:var(--accent)">Implements DIP</span>
+              </div>
+              <div class="arch-layer" style="background:var(--purple-soft);border-color:var(--purple)">
+                <div>
+                  <strong style="color:var(--purple)">② FoodCaoLanh.Application (Use Cases &amp; Patterns)</strong>
+                  <span>DTOs &amp; Validation · PagedResult · 8 SOLID Services · Observer · Decorator · Payment Strategy</span>
+                </div>
+                <span class="pill-tag" style="background:#fff;color:var(--purple)">DI Container</span>
+              </div>
+              <div class="arch-layer" style="background:var(--brand-soft);border-color:var(--brand)">
+                <div>
+                  <strong style="color:var(--brand)">① FoodCaoLanh.Domain (Core Business Rules)</strong>
+                  <span>Rich Entities · 4 Value Objects · Discount/Shipping Strategy · OrderBuilder</span>
+                </div>
+                <span class="pill-tag" style="background:#fff;color:var(--brand)">Zero Deps</span>
+              </div>
+            </div>
+          </div>
+          <div class="s-foot"><span>Nguyên tắc phụ thuộc hướng hoàn toàn vào Domain</span><span>Slide 5 / 13</span></div>
+        </section>
+
+        <!-- ==================== SLIDE 6: SOLID & DESIGN PATTERNS ==================== -->
+        <section class="slide" data-title="SOLID & 6 Design Patterns chạy thật" data-note="Các mẫu thiết kế được cài đặt trực tiếp trong luồng đặt hàng và thanh toán, không viết rời rạc trưng bày.">
+          <div class="s-top">
+            <div>
+              <div class="s-eyebrow">05 · Thiết kế hướng đối tượng</div>
+              <h2 class="s-title">Nguyên lý SOLID &amp; 6 Design Patterns trong nghiệp vụ</h2>
+            </div>
+            <span class="s-badge">S · O · L · I · D</span>
+          </div>
+          <div class="s-body">
+            <table class="s-table">
+              <thead>
+                <tr>
+                  <th style="width:20%">Pattern</th>
+                  <th style="width:16%">Nhóm</th>
+                  <th style="width:32%">Cài đặt thực tế</th>
+                  <th style="width:32%">Lợi ích thiết kế (SOLID)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Strategy</strong></td><td>Behavioral</td><td>Discount, ShippingFee, Payment</td><td>Mở rộng thuật toán không sửa code cũ (OCP)</td></tr>
+                <tr><td><strong>Factory</strong></td><td>Creational</td><td>Discount &amp; Payment StrategyFactory</td><td>Tạo đúng strategy theo enum, bỏ if/else</td></tr>
+                <tr><td><strong>Builder</strong></td><td>Creational</td><td><code>OrderBuilder</code></td><td>Dựng Order hợp lệ kèm OrderStatusLog đầu</td></tr>
+                <tr><td><strong>Observer</strong></td><td>Behavioral</td><td><code>OrderEventPublisher</code></td><td>Tách thông báo KH/Quán/TX &amp; log sự kiện (SRP)</td></tr>
+                <tr><td><strong>Decorator</strong></td><td>Structural</td><td><code>LoggingOrderServiceDecorator</code></td><td>Đo thời gian xử lý &amp; ghi log bọc IOrderService</td></tr>
+                <tr><td><strong>Repo &amp; UoW</strong></td><td>Enterprise</td><td><code>EfRepository</code>, <code>EfUnitOfWork</code></td><td>Cô lập EF Core, hỗ trợ Mock test &amp; Transaction (DIP)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="s-foot"><span>DomainPatterns.cs &amp; ApplicationPatterns.cs</span><span>Slide 6 / 13</span></div>
+        </section>
+
+        <!-- ==================== SLIDE 7: CSDL & REST API ==================== -->
+        <section class="slide" data-title="Cơ sở dữ liệu 18 bảng & REST API" data-note="Backend dùng Controller-based API chuẩn hoá lỗi theo RFC 9457, hỗ trợ phân trang và EF Core 10 Migration chạy được cả SQLite lẫn PostgreSQL 16.">
+          <div class="s-top">
+            <div>
+              <div class="s-eyebrow">06 · Xây dựng Backend .NET 10</div>
+              <h2 class="s-title">Cơ sở dữ liệu 18 bảng &amp; Controller-based REST API</h2>
+            </div>
+            <span class="s-badge">EF Core 10 · RFC 9457</span>
+          </div>
+          <div class="s-body">
+            <div class="grid-2">
+              <div class="card accent-green">
+                <h3>🗄️ Truy cập dữ liệu (18 bảng)</h3>
+                <ul class="big-list">
+                  <li><strong>PostgreSQL 16</strong> (Docker) &amp; <strong>SQLite</strong> (Dev/Test).</li>
+                  <li>EF Core 10 Migration (<code>InitialCreate</code>) &amp; Auto Seed.</li>
+                  <li>6 cụm bảng: Auth, Customer/Wallet, Restaurant, Orders, Driver, Pricing.</li>
+                  <li>100% bất đồng bộ <code>async/await</code> + <code>CancellationToken</code>.</li>
+                </ul>
+              </div>
+              <div class="card accent-blue">
+                <h3>🔌 8 Controllers &amp; Chuẩn REST</h3>
+                <ul class="big-list">
+                  <li><code>Auth</code>, <code>Customer</code>, <code>Restaurants</code>, <code>Orders</code>, <code>Driver</code>, <code>Admin</code>, <code>Notifications</code>, <code>Health</code>.</li>
+                  <li>Lỗi chuẩn <strong>ProblemDetails (RFC 9457)</strong> (<code>application/problem+json</code>).</li>
+                  <li>Phân trang <code>PagedResult&lt;T&gt;</code> &amp; Validation 422.</li>
+                  <li>Swagger / OpenAPI kèm XML Docs &amp; JWT Bearer.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="s-foot"><span>FoodCaoLanh.Infrastructure &amp; FoodCaoLanh.Api</span><span>Slide 7 / 13</span></div>
+        </section>
+
+        <!-- ==================== SLIDE 8: CHỨC NĂNG ĐẶC THÙ & BẢO MẬT ==================== -->
+        <section class="slide" data-title="Bảo mật OWASP & Chức năng đặc thù" data-note="Điểm nổi bật về bảo mật và xử lý tranh chấp đồng thời: Argon2id, JWT Refresh Rotation chống replay attack, QR bàn giao ký số HMAC-SHA256 và Atomic SQL Lock.">
+          <div class="s-top">
+            <div>
+              <div class="s-eyebrow">07 · Bảo mật &amp; Tính toàn vẹn</div>
+              <h2 class="s-title">Bảo mật chuẩn OWASP &amp; Chức năng đặc thù</h2>
+            </div>
+            <span class="s-badge">Argon2id · HMAC-SHA256</span>
+          </div>
+          <div class="s-body">
+            <div class="grid-2">
+              <div class="card accent-green">
+                <h3>🔐 Băm mật khẩu Argon2id</h3>
+                <p>Thư viện <code>Konscious Argon2id</code> (16 MiB RAM, salt 16 byte ngẫu nhiên, so sánh hằng thời gian <code>FixedTimeEquals</code>).</p>
+              </div>
+              <div class="card accent-blue">
+                <h3>🔄 JWT Access + Refresh Rotation</h3>
+                <p>Thu hồi JTI khi đăng xuất; xoay vòng Refresh Token (chỉ lưu SHA-256 hash) và <strong>tự thu hồi toàn phiên</strong> nếu bị tái sử dụng.</p>
+              </div>
+              <div class="card accent-purple">
+                <h3>📱 QR Bàn giao ký số HMAC-SHA256</h3>
+                <p><code>GET /handover-qr</code> &amp; <code>POST /verify-qr</code> kiểm tra chữ ký số, mã đơn và thời hạn 30 phút chống giả mạo.</p>
+              </div>
+              <div class="card accent-orange">
+                <h3>⚡ Khoá nguyên tử &amp; OWASP Headers</h3>
+                <p><code>ExecuteUpdateAsync</code> chống 2 tài xế nhận trùng đơn; tích hợp Rate Limiting (100 req/phút), CORS &amp; Security Headers.</p>
+              </div>
+            </div>
+          </div>
+          <div class="s-foot"><span>Argon2PasswordHasher.cs · JwtAndQrServices.cs · OrderRepository.cs</span><span>Slide 8 / 13</span></div>
+        </section>
+
+        <!-- ==================== SLIDE 9: FRONTEND & TÀI XẾ CAO LÃNH ==================== -->
+        <section class="slide" data-title="Giao diện Frontend & Tài xế Cao Lãnh (Google Maps)" data-note="Giao diện React 18 tông xanh lá gồm 25 màn hình, chế độ 4 góc nhìn 2x2 và điểm nhấn ứng dụng Tài xế Cao Lãnh nhúng trực tiếp Google Maps.">
+          <div class="s-top">
+            <div>
+              <div class="s-eyebrow">08 · Giao diện người dùng (React 18 + Vite)</div>
+              <h2 class="s-title">Frontend 4 Phân hệ &amp; Ứng dụng Tài xế Cao Lãnh</h2>
+            </div>
+            <span class="s-badge">Google Maps · Xanh lá</span>
+          </div>
+          <div class="s-body">
+            <div class="split-60-40">
+              <ul class="big-list">
+                <li><strong>Chế độ 4 góc nhìn (2×2):</strong> Quan sát &amp; chuyển nhanh cả 4 vai trò trên cùng 1 màn hình.</li>
+                <li><strong>Splash Screen “Tài xế Cao Lãnh”:</strong> Hiện logo túi giao đồ ăn màu xanh lá khi vào chế độ tài xế.</li>
+                <li><strong>Bản đồ Google Maps TP. Cao Lãnh:</strong> Tab <code>FREE-PICK</code> định vị Quảng trường Văn Miếu, Co.opmart, ĐH Đồng Tháp...</li>
+                <li><strong>Thanh trượt xanh lá “Sẵn sàng hoạt động”:</strong> Bật nhận đơn nổi ngay trên bản đồ và chuyển sang tab <code>ĐANG LÀM</code>.</li>
+                <li><strong>Menu trượt trái (Drawer 10 mục):</strong> Trạng thái, Điểm đến GPS, Thông báo, Thu nhập, Ví, Cấp độ, Lịch sử...</li>
+              </ul>
+
+              <div class="phone-mock">
+                <div class="pm-head">
+                  <div style="display:flex;align-items:center;gap:9px">
+                    <div style="width:36px;height:36px;border-radius:50%;background:#12915c;color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px">BT</div>
+                    <div>
+                      <div style="font-size:14.5px;font-weight:800">Bùi Trung Tín</div>
+                      <div style="font-size:11px;color:#12915c;font-weight:700">Đang hoạt động • Cao Lãnh</div>
+                    </div>
+                  </div>
+                  <span style="font-size:12px;background:#eefaf4;color:#0f7a4d;padding:4px 8px;border-radius:999px;font-weight:700">☰ Menu</span>
+                </div>
+                <div class="pm-tabs">
+                  <div style="padding:9px;color:#12915c;border-bottom:3px solid #12915c">FREE-PICK</div>
+                  <div style="padding:9px;color:#64748b">ĐANG LÀM</div>
+                </div>
+                <div class="pm-map">
+                  <div class="pm-road" style="top:35%;left:-10%;width:120%;height:7px;transform:rotate(-24deg)"></div>
+                  <div class="pm-road" style="top:10%;left:52%;width:7px;height:85%;transform:rotate(14deg)"></div>
+                  <div style="position:relative;z-index:2;display:flex;justify-content:space-between">
+                    <span style="background:#fff;padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700;color:#0f7a4d;box-shadow:0 2px 6px rgba(0,0,0,0.1)">📍 Quảng trường Văn Miếu</span>
+                    <span style="background:#1d4ed8;color:#fff;padding:3px 7px;border-radius:6px;font-size:10px;font-weight:700">QL30</span>
+                  </div>
+                  <div style="position:relative;z-index:2;background:rgba(255,255,255,0.95);border-radius:10px;padding:9px 10px;border:1px solid #cce6d8">
+                    <div style="font-size:11.5px;font-weight:800;color:#0f7a4d">Đơn Free-Pick quanh Cao Lãnh (2)</div>
+                    <div style="font-size:11px;color:#334155;margin-top:3px">● Phở Bò Cao Lãnh → ĐH Đồng Tháp · <strong>18.000đ</strong></div>
+                  </div>
+                </div>
+                <div class="pm-btn">
+                  <div class="pm-knob">›</div>
+                  <span style="padding-left:24px">Sẵn sàng hoạt động</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="s-foot"><span>DriverAppShell.jsx · preview-all-ui.html · Vite Build 902ms</span><span>Slide 9 / 13</span></div>
+        </section>
+
+        <!-- ==================== SLIDE 10: KIỂM THỬ & ĐỘ BAO PHỦ ==================== -->
+        <section class="slide" data-title="Kiểm thử tự động & Độ bao phủ mã (80.4%)" data-note="Tất cả 27 ca kiểm thử gồm Unit Test Domain, Moq Pattern Tests và Web API Integration Tests đều đạt 100%, độ phủ tổng thể 80.4% vượt ngưỡng 70%.">
+          <div class="s-top">
+            <div>
+              <div class="s-eyebrow">09 · Chất lượng phần mềm</div>
+              <h2 class="s-title">Kiểm thử tự động (xUnit + Moq) &amp; Độ bao phủ 80,4%</h2>
+            </div>
+            <span class="s-badge" style="background:#dcfce7;color:#166534">27 / 27 PASS</span>
+          </div>
+          <div class="s-body">
+            <div class="grid-3" style="margin-bottom:24px">
+              <div class="card accent-green" style="text-align:center">
+                <div style="font-size:40px;font-weight:800;color:var(--brand)">13 / 13</div>
+                <p><strong>Domain Unit Tests</strong><br/>Value Objects, COD, Cancel, Wallet</p>
+              </div>
+              <div class="card accent-purple" style="text-align:center">
+                <div style="font-size:40px;font-weight:800;color:var(--purple)">7 / 7</div>
+                <p><strong>Moq Patterns &amp; Security</strong><br/>Factory, Observer, Decorator, Argon2, QR</p>
+              </div>
+              <div class="card accent-blue" style="text-align:center">
+                <div style="font-size:40px;font-weight:800;color:var(--blue)">7 / 7</div>
+                <p><strong>Web API Integration</strong><br/>RBAC, Refresh, 2 TX song song, Ví</p>
+              </div>
+            </div>
+
+            <div class="card" style="padding:20px 26px">
+              <div style="font-size:18px;font-weight:800;color:var(--muted);margin-bottom:10px">Độ bao phủ dòng lệnh (Coverlet Cobertura — vạch đỏ mục tiêu 70%)</div>
+              <div class="cov-bars">
+                <div class="cov-row"><strong>Infrastructure</strong><div class="cov-track"><div class="cov-fill" style="width:94.6%"></div><div class="cov-target"></div></div><strong class="mono" style="color:var(--brand)">94.6%</strong></div>
+                <div class="cov-row"><strong>Domain</strong><div class="cov-track"><div class="cov-fill" style="width:80.8%"></div><div class="cov-target"></div></div><strong class="mono" style="color:var(--brand)">80.8%</strong></div>
+                <div class="cov-row"><strong style="color:var(--brand)">TỔNG THỂ (OVERALL)</strong><div class="cov-track"><div class="cov-fill" style="width:80.4%;background:linear-gradient(90deg,#1d4ed8,#0f7a4d)"></div><div class="cov-target"></div></div><strong class="mono" style="color:var(--blue)">80.4%</strong></div>
+                <div class="cov-row"><strong>Api (Controllers)</strong><div class="cov-track"><div class="cov-fill" style="width:70%"></div><div class="cov-target"></div></div><strong class="mono">70.0%</strong></div>
+              </div>
+            </div>
+          </div>
+          <div class="s-foot"><span>dotnet test --collect:"XPlat Code Coverage"</span><span>Slide 10 / 13</span></div>
+        </section>
+
+        <!-- ==================== SLIDE 11: DOCKER & GITHUB ACTIONS CI ==================== -->
+        <section class="slide" data-title="Đóng gói Docker & GitHub Actions CI" data-note="Triển khai 1 lệnh docker compose up --build với 3 container cô lập và pipeline CI tự động kiểm tra mọi commit/PR.">
+          <div class="s-top">
+            <div>
+              <div class="s-eyebrow">10 · Đóng gói &amp; Triển khai DevOps</div>
+              <h2 class="s-title">Dockerfile Multi-stage (.NET 10) &amp; GitHub Actions CI</h2>
+            </div>
+            <span class="s-badge">Docker · Serilog · CI</span>
+          </div>
+          <div class="s-body">
+            <div class="grid-3" style="margin-bottom:24px">
+              <div class="card accent-blue">
+                <h3>🐘 PostgreSQL 16</h3>
+                <p>Volume dữ liệu bền vững + healthcheck <code>pg_isready</code> tự kiểm tra sẵn sàng.</p>
+              </div>
+              <div class="card accent-green">
+                <h3>⚙️ API .NET 10</h3>
+                <p>Multi-stage (<code>sdk:10.0 → aspnet:10.0</code>), chạy <strong>non-root</strong> + <code>/health</code> + Serilog.</p>
+              </div>
+              <div class="card accent-purple">
+                <h3>🌐 Web React Nginx</h3>
+                <p>Đóng gói Vite tĩnh siêu nhẹ, reverse proxy <code>/api</code> sang container Backend.</p>
+              </div>
+            </div>
+
+            <div class="card" style="background:var(--surface-soft)">
+              <div style="font-size:20px;font-weight:800;color:var(--brand);margin-bottom:10px">GitHub Actions CI Pipeline (.github/workflows/ci.yml)</div>
+              <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;text-align:center">
+                <div style="background:#fff;padding:14px 10px;border-radius:12px;border:1.5px solid var(--border);font-size:17px;font-weight:700">① Push / PR<br/><span style="font-size:14px;color:var(--muted)">main, develop</span></div>
+                <div style="background:#fff;padding:14px 10px;border-radius:12px;border:1.5px solid var(--blue);font-size:17px;font-weight:700">② .NET 10 Build<br/><span style="font-size:14px;color:var(--muted)">Release 0 lỗi</span></div>
+                <div style="background:#e6f6ee;padding:14px 10px;border-radius:12px;border:1.5px solid var(--brand);font-size:17px;font-weight:700">③ Test &amp; Cover<br/><span style="font-size:14px;color:var(--brand)">27/27 · 80.4%</span></div>
+                <div style="background:#fff;padding:14px 10px;border-radius:12px;border:1.5px solid var(--purple);font-size:17px;font-weight:700">④ Frontend CI<br/><span style="font-size:14px;color:var(--muted)">Vite Build OK</span></div>
+                <div style="background:#fff;padding:14px 10px;border-radius:12px;border:1.5px solid var(--accent);font-size:17px;font-weight:700">⑤ Artifact<br/><span style="font-size:14px;color:var(--muted)">cobertura.xml</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="s-foot"><span>backend/Dockerfile · docker-compose.yml · .github/workflows/ci.yml</span><span>Slide 11 / 13</span></div>
+        </section>
+
+        <!-- ==================== SLIDE 12: PHÂN CÔNG NHIỆM VỤ ==================== -->
+        <section class="slide" data-title="Phân công nhiệm vụ nhóm (3 thành viên)" data-note="Mỗi thành viên phụ trách rõ ràng các lớp, tệp mã nguồn và 1 chức năng mở rộng riêng biệt gắn với lịch sử commit Git.">
+          <div class="s-top">
+            <div>
+              <div class="s-eyebrow">11 · Làm việc nhóm &amp; Git Workflow</div>
+              <h2 class="s-title">Bảng phân công nhiệm vụ cụ thể (3 Thành viên)</h2>
+            </div>
+            <span class="s-badge">Conventional Commits</span>
+          </div>
+          <div class="s-body">
+            <table class="s-table">
+              <thead>
+                <tr>
+                  <th style="width:14%">MSSV</th>
+                  <th style="width:20%">Họ và tên</th>
+                  <th style="width:42%">Lớp &amp; Tệp mã nguồn phụ trách</th>
+                  <th style="width:24%">Chức năng mở rộng</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono"><strong>0024416184</strong></td>
+                  <td><strong>Bùi Trung Tín</strong><br/><span style="font-size:15px;color:var(--brand)">Nhóm trưởng</span></td>
+                  <td>Clean Arch 4 lớp, <code>AuthService</code>, <code>Argon2PasswordHasher</code>, <code>SignedQrService</code>, <code>DriverAppShell.jsx</code>, Docker &amp; CI</td>
+                  <td><strong>QR bàn giao ký số HMAC-SHA256</strong></td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>0024419416</strong></td>
+                  <td><strong>Thái Văn Toàn</strong></td>
+                  <td><code>OrderAggregate</code>, <code>ValueObjects</code>, <code>OrderBuilder</code>, <code>CustomerService</code>, <code>DomainUnitTests.cs</code>, UI Khách hàng</td>
+                  <td><strong>Ví nội bộ &amp; hoàn tiền tự động</strong></td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>0024417563</strong></td>
+                  <td><strong>Võ Văn Toàn</strong></td>
+                  <td><code>EfRepositories</code>, <code>InitialCreate</code>, <code>DiscountStrategyFactory</code>, <code>DriverService</code>, <code>AcceptanceTests</code>, UI Quán/Admin</td>
+                  <td><strong>Mã giảm giá &amp; phí ship Haversine</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="s-foot"><span>Đối chiếu minh bạch qua CONTRIBUTING.md, PR Template &amp; Git Commit History</span><span>Slide 12 / 13</span></div>
+        </section>
+
+        <!-- ==================== SLIDE 13: KẾT LUẬN & Q&A ==================== -->
+        <section class="slide cover-slide" data-title="Kết luận & Cảm ơn (Q&A)" data-note="Tổng kết 12/12 chủ đề đã đạt, nêu hướng phát triển và mời Thầy cùng các bạn đặt câu hỏi vấn đáp.">
+          <div class="s-top">
+            <div>
+              <div class="s-eyebrow">12 · Tổng kết &amp; Hướng phát triển</div>
+              <h2 class="s-title">Kết luận — Hoàn thiện 12/12 Chủ đề IN4211</h2>
+            </div>
+            <span class="s-badge" style="background:#dcfce7;color:#166534">100% Đạt chuẩn</span>
+          </div>
+          <div class="s-body">
+            <div class="grid-2" style="margin-bottom:24px">
+              <div class="card accent-green">
+                <h3>✅ Kết quả nổi bật</h3>
+                <ul class="big-list">
+                  <li>Kiến trúc <strong>Clean Architecture 4 lớp (.NET 10)</strong> chuẩn SOLID &amp; 6 Patterns.</li>
+                  <li>Bảo mật sâu: <strong>Argon2id + JWT Refresh + QR HMAC + RFC 9457</strong>.</li>
+                  <li><strong>27/27 test PASS</strong>, độ phủ <strong>80,4%</strong>, Docker &amp; CI xanh.</li>
+                  <li>Giao diện 4 phân hệ &amp; <strong>Tài xế Cao Lãnh Google Maps</strong>.</li>
+                </ul>
+              </div>
+              <div class="card accent-blue">
+                <h3>🚀 Hướng phát triển tiếp theo</h3>
+                <ul class="big-list">
+                  <li><strong>SignalR:</strong> Theo dõi toạ độ tài xế thời gian thực trên Google Maps.</li>
+                  <li><strong>Thanh toán:</strong> Tích hợp cổng VNPay / MoMo sandbox.</li>
+                  <li><strong>OAuth2 / OIDC:</strong> Đăng nhập Google &amp; Redis caching giờ cao điểm.</li>
+                </ul>
+              </div>
+            </div>
+            <div style="text-align:center;padding:18px;background:var(--brand);color:#ffffff;border-radius:16px">
+              <div style="font-size:30px;font-weight:800">Xin trân trọng cảm ơn Thầy và các bạn đã lắng nghe!</div>
+              <div style="font-size:19px;opacity:0.92;margin-top:4px">Nhóm ĐT18 – FoodCaoLanh (Bùi Trung Tín · Thái Văn Toàn · Võ Văn Toàn) sẵn sàng Demo &amp; Q&amp;A</div>
+            </div>
+          </div>
+          <div class="s-foot"><span>Trường Đại học Đồng Tháp — Khoa Công nghệ và Kỹ thuật</span><span>Slide 13 / 13</span></div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Presenter Controls -->
+  <div class="toolbar">
+    <button class="tb-btn" onclick="prevSlide()" title="Slide trước (←)">← Trước</button>
+    <span class="tb-counter"><span id="curNum">1</span> / <span id="totNum">13</span></span>
+    <button class="tb-btn" onclick="nextSlide()" title="Slide sau (→ / Space)">Tiếp →</button>
+    <button class="tb-btn" onclick="toggleGrid()" title="Xem tất cả slide (G)">⊞ Lưới (G)</button>
+    <button class="tb-btn" onclick="toggleNotes()" title="Gợi ý thuyết trình (N)">📝 Ghi chú (N)</button>
+    <button class="tb-btn" onclick="toggleFullscreen()" title="Toàn màn hình (F)">⛶ Full (F)</button>
+    <button class="tb-btn" onclick="window.print()" title="In hoặc lưu thành PDF">🖨️ In / PDF</button>
+  </div>
+
+  <!-- Presenter Notes Drawer -->
+  <div class="notes-drawer" id="notesDrawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong style="color:var(--brand);font-size:15px">📝 Gợi ý thuyết trình (Slide <span id="noteSlideIdx">1</span>)</strong>
+      <button class="tb-btn" style="padding:3px 10px" onclick="toggleNotes()">Đóng</button>
+    </div>
+    <p id="noteText" style="font-size:15px;line-height:1.5;color:var(--ink)"></p>
+  </div>
+
+  <!-- Grid Overview Modal -->
+  <div class="grid-modal" id="gridModal" onclick="toggleGrid()">
+    <div class="grid-modal-inner" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:20px;color:var(--brand)">Tổng quan 13 trang chiếu — FoodCaoLanh (IN4211)</strong>
+        <button class="tb-btn" onclick="toggleGrid()">Đóng (Esc)</button>
+      </div>
+      <div class="thumb-grid" id="thumbGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const total = slides.length;
+    let current = 1;
+
+    document.getElementById('totNum').textContent = total;
+
+    function fitStage() {
+      const deck = document.getElementById('slideDeck');
+      const scaler = document.getElementById('slideScaler');
+      const scale = Math.min(deck.clientWidth / 1280, deck.clientHeight / 720);
+      scaler.style.transform = `scale(${scale})`;
+    }
+    window.addEventListener('resize', fitStage);
+    fitStage();
+
+    function buildThumbGrid() {
+      const box = document.getElementById('thumbGrid');
+      box.innerHTML = slides.map((s, idx) => `
+        <button class="thumb-item ${idx + 1 === current ? 'active' : ''}" onclick="showSlide(${idx + 1});toggleGrid()">
+          <div style="font-size:12px;font-weight:800;color:var(--brand)">SLIDE ${idx + 1}</div>
+          <div style="font-size:15px;font-weight:700;margin-top:4px;color:var(--ink)">${s.dataset.title || ''}</div>
+        </button>
+      `).join('');
+    }
+
+    function showSlide(n) {
+      if (n < 1) n = 1;
+      if (n > total) n = total;
+      current = n;
+      slides.forEach((s, i) => s.classList.toggle('active', i === n - 1));
+      document.getElementById('curNum').textContent = n;
+      document.getElementById('progressBar').style.width = `${(n / total) * 100}%`;
+      document.getElementById('noteSlideIdx').textContent = n;
+      document.getElementById('noteText').textContent = slides[n - 1].dataset.note || '';
+      buildThumbGrid();
+    }
+
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+    function toggleGrid() { document.getElementById('gridModal').classList.toggle('open'); }
+    function toggleNotes() { document.getElementById('notesDrawer').classList.toggle('open'); }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+      else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+      else if (e.key === 'g' || e.key === 'G') toggleGrid();
+      else if (e.key === 'n' || e.key === 'N') toggleNotes();
+      else if (e.key === 'Escape') {
+        document.getElementById('gridModal').classList.remove('open');
+        document.getElementById('notesDrawer').classList.remove('open');
+      }
+    });
+
+    // Touch swipe support for mobile/tablet presentation
+    let touchStartX = 0;
+    document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+    document.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (dx < -50) nextSlide();
+      else if (dx > 50) prevSlide();
+    }, { passive: true });
+
+    showSlide(1);
+  </script>
+</body>
+</html>
